@@ -1,7 +1,7 @@
 import type {Subject,Topic,Backup} from './types'; import {starterSubjects,starterTopics} from './catalogue';
 const DB='traecket-gcse'; const VERSION=1;
 function openDb():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,VERSION);req.onupgradeneeded=()=>{const d=req.result;d.createObjectStore('subjects',{keyPath:'id'});d.createObjectStore('topics',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
-async function all<T>(store:string):Promise<T[]>{const d=await openDb();return new Promise((resolve,reject)=>{const r=d.transaction(store,'readonly').objectStore(store).getAll();r.onsuccess=()=>resolve(r.result as T[]);r.onerror=()=>reject(r.error);r.transaction.oncomplete=()=>d.close();});}
+async function all<T>(store:string):Promise<T[]>{const d=await openDb();return new Promise((resolve,reject)=>{const r=d.transaction(store,'readonly').objectStore(store).getAll();r.onsuccess=()=>resolve(r.result as T[]);r.onerror=()=>reject(r.error);r.transaction?.addEventListener('complete',()=>d.close(),{once:true});});}
 async function put<T>(store:string,value:T):Promise<void>{const d=await openDb();return new Promise((resolve,reject)=>{const tx=d.transaction(store,'readwrite');tx.objectStore(store).put(value);tx.oncomplete=()=>{d.close();resolve();};tx.onerror=()=>{d.close();reject(tx.error);};});}
 async function remove(store:string,id:string):Promise<void>{const d=await openDb();return new Promise((resolve,reject)=>{const tx=d.transaction(store,'readwrite');tx.objectStore(store).delete(id);tx.oncomplete=()=>{d.close();resolve();};tx.onerror=()=>{d.close();reject(tx.error);};});}
 export const db={
