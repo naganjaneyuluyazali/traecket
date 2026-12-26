@@ -38,9 +38,9 @@ export default function AuthGate(_props: Props) {
     if (!supabase) return;
     setBusy(true); setError(''); setMessage('');
     const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}`;
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { error: signUpError } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: redirectTo },
+      options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
     });
     if (signUpError) setError(signUpError.message);
     else setMessage('Please check your inbox and click the confirmation link to activate your parent account. You can return to Traecket after confirming.');
