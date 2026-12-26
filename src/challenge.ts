@@ -32,7 +32,7 @@ q('lit3','english-literature','English Literature','AQA','Poetry','Imagery',2,'H
 q('lit4','english-literature','English Literature','AQA','Modern text','Theme',3,'Higher','A character refuses to follow an unfair rule even though they may be punished. Which theme is most directly explored?',['Conformity and resistance','The passage of time','The natural world','Comic misunderstanding'],0,'The character’s choice directly explores resistance to authority or social pressure and the cost of standing up for beliefs.'),
 q('lit5','english-literature','English Literature','AQA','Unseen poetry','Comparison',3,'Higher','When comparing two poems about loss, which approach is strongest?',['Retell each poem separately','Compare how both poets use methods and structure to present loss','Only compare the number of lines','State which poem is better'],1,'A strong comparison analyses similarities and differences in methods, structure and meanings, using evidence from both poems.')
 ];
-export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:string}[]){
+export function dailyQuestions(_dateKey:string,subjects:{id:string;examBoard:string}[]){
  const board=(id:string,fallback:string)=>subjects.find(s=>s.id===id)?.examBoard||fallback;
  return subjects.flatMap(subject=>questionBank
   .filter(question=>question.subjectId===subject.id)
