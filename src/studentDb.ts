@@ -2,7 +2,7 @@ import type { Subject, Topic, Backup, ChallengeAttempt } from './types';
 import { starterSubjects, starterTopics } from './catalogue';
 import { supabase } from './lib/supabase';
 
-type Snapshot = { subjects: Subject[]; topics: Topic[]; challengeAttempts: ChallengeAttempt[] };
+type Snapshot = { subjects: Subject[]; topics: Topic[]; challengeAttempts: ChallengeAttempt[]; notes: string };
 
 export function createStudentDb(studentAuthUserId: string) {
   if (!supabase) throw new Error('Supabase is not configured.');
@@ -21,6 +21,7 @@ export function createStudentDb(studentAuthUserId: string) {
         subjects: Array.isArray(payload?.subjects) ? payload!.subjects! : [],
         topics: Array.isArray(payload?.topics) ? payload!.topics! : [],
         challengeAttempts: Array.isArray(payload?.challengeAttempts) ? payload!.challengeAttempts! : [],
+        notes: typeof payload?.notes === 'string' ? payload.notes : '',
       };
       return snapshot;
     })();
@@ -46,6 +47,8 @@ export function createStudentDb(studentAuthUserId: string) {
   return {
     subjects: async () => (await load()).subjects,
     topics: async () => (await load()).topics,
+    notes: async () => (await load()).notes,
+    saveNotes: (notes: string) => mutate(current => ({ ...current, notes })),
     saveSubject: (subject: Subject) => mutate(current => ({ ...current, subjects: [...current.subjects.filter(item => item.id !== subject.id), subject] })),
     saveTopic: (topic: Topic) => mutate(current => ({ ...current, topics: [...current.topics.filter(item => item.id !== topic.id), topic] })),
     deleteSubject: (id: string) => mutate(current => ({ ...current, subjects: current.subjects.filter(item => item.id !== id), topics: current.topics.filter(item => item.subjectId !== id) })),
@@ -68,6 +71,7 @@ export function createStudentDb(studentAuthUserId: string) {
       subjects: backup.subjects,
       topics: backup.topics,
       challengeAttempts: backup.challengeAttempts ?? [],
+      notes: backup.notes ?? '',
     })),
   };
 }
