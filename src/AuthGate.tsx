@@ -203,7 +203,6 @@ const footnote: React.CSSProperties = { borderTop: '1px solid #e2e8f0', paddingT
 const linkButton: React.CSSProperties = { border: 0, background: 'transparent', color: '#3155a4', fontWeight: 700, cursor: 'pointer', padding: '8px 4px' };
 const modeLinks: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginTop: 14 };
 const studentHeader: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, padding: '14px 28px', background: '#fff', borderBottom: '1px solid #e2e8f0', fontFamily: 'Inter, system-ui, sans-serif' };
-const studentName: React.CSSProperties = { display: 'block', fontSize: 12, color: '#64748b', marginTop: 3 };
 const studentActions: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 18 };
 const studentIdentity: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap', justifyContent: 'flex-end' };
 const studentLabel: React.CSSProperties = { fontSize: 9, fontWeight: 800, letterSpacing: 1, color: '#94a3b8' };
