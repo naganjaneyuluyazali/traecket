@@ -42,8 +42,13 @@ export default function AuthGate(_props: Props) {
       email: email.trim(),
       options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
     });
-    if (signUpError) setError(signUpError.message);
-    else setMessage('Please check your inbox and click the confirmation link to activate your parent account. You can return to Traecket after confirming.');
+    if (signUpError) {
+      const message = signUpError.message.toLowerCase();
+      setError(message.includes('rate limit')
+        ? 'Supabase has temporarily limited email sending. Please wait before trying again. For public use, Traecket will need a custom SMTP email provider.'
+        : signUpError.message);
+    }
+    else setMessage('Please check your inbox and open the sign-in link to activate your parent account. You can return to Traecket after opening the link.');
     setBusy(false);
   }
 
@@ -63,11 +68,11 @@ export default function AuthGate(_props: Props) {
       <div style={brand}>traecket</div>
       <p style={eyebrow}>GCSE REVISION TRACKER</p>
       <h1 style={heading}>Create your parent account</h1>
-      <p style={intro}>Enter your email address. We’ll send you a confirmation email with a link to activate your account. No password or verification code is needed.</p>
+      <p style={intro}>Enter your email address. We’ll send you a one-time sign-in link. Open it from your inbox to activate your parent account. No password is needed.</p>
       <form onSubmit={sendConfirmation}>
         <label style={label} htmlFor="parent-email">Parent email address</label>
         <input id="parent-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" style={field}/>
-        <button type="submit" disabled={busy} style={primary}>{busy ? 'Sending…' : 'Send confirmation email'}</button>
+        <button type="submit" disabled={busy} style={primary}>{busy ? 'Sending…' : 'Send sign-in link'}</button>
       </form>
       {message && <p role="status" style={success}>{message}</p>}
       {error && <p role="alert" style={failure}>{error}</p>}
