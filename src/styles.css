@@ -21,3 +21,27 @@
 .challenge-navigation>span{font-size:11px;color:#7b879b;text-align:center}
 .challenge-navigation button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:520px){.challenge-subject-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.challenge-subject-tab{min-width:0}.challenge-single-question{padding:15px;min-height:0}.challenge-single-question h3{font-size:15px}.challenge-navigation>span{font-size:9px}.challenge-navigation .outline-button,.challenge-navigation .primary-button{padding:8px 9px}}
+
+/* Refined, calm navy-and-teal visual system */
+:root{color:#202b3c;background:#f3f6f8}
+body{background:#f3f6f8}
+.sidebar{background:#fbfcfd;border-right-color:#e4e9ed}
+.brand-mark{background:#e8f1f0;color:#23645e}
+.nav-item:hover,.nav-item.active{background:#eaf2f1;color:#23645e}
+.primary-button{background:#23645e;border-color:#23645e}
+.primary-button:hover{background:#194f4a}
+.outline-button{border-color:#d7e0e3;color:#455a65}
+.welcome{background:linear-gradient(110deg,#183f45,#286c68)}
+.stat-card,.panel,.topic-card,.daily-challenge{border-color:#e3e9eb;box-shadow:0 3px 14px #233b4508}
+.daily-challenge{margin:0 0 26px;padding:26px;max-width:1120px;background:#fbfcfd}
+.challenge-head h2{color:#243b43}
+.challenge-score{color:#23645e;background:#eaf2f1}
+.challenge-meta span,.question-meta{background:#f0f4f5;color:#63747b}
+.challenge-single-question{max-width:none;margin:0;border-color:#e0e8e9;background:#fff;box-shadow:0 8px 24px #183f4509}
+.question-progress i{background:#2b7770}
+.answer-option{border-color:#e1e8e9;background:#fff}
+.answer-option:hover{border-color:#a9c7c3;background:#f7fbfa}
+.answer-option input{accent-color:#23645e}
+.challenge-navigation{max-width:none;margin:14px 0 0}
+.challenge-result{background:#edf6f1;border-color:#d8e9df;color:#326c50}
+@media(max-width:700px){.daily-challenge{padding:16px}}
