@@ -86,7 +86,7 @@ export default function ParentDashboard({ email, onSignOut }: { email: string; o
       <p>Give these details to {credentials.displayName}. The temporary password is shown only once.</p>
       <div style={styles.credentialRow}><span>STUDENT ID</span><strong>{credentials.studentUserId}</strong><button type="button" onClick={() => void navigator.clipboard?.writeText(credentials.studentUserId)}>Copy</button></div>
       <div style={styles.credentialRow}><span>TEMPORARY PASSWORD</span><strong>{credentials.temporaryPassword}</strong><button type="button" onClick={() => void navigator.clipboard?.writeText(credentials.temporaryPassword)}>Copy</button></div>
-      <p style={styles.smallNote}>Keep these details private. The child account will require a password change on first sign-in once student login is enabled.</p>
+      <p style={styles.smallNote}>Keep these details private. The child must create a new password the first time they sign in.</p>
       <button type="button" onClick={() => setCredentials(null)} style={styles.dismiss}>I’ve saved these details</button>
     </section>}
     {loading ? <div style={styles.empty}>Loading your family…</div> : <div style={styles.cards}>
@@ -119,7 +119,7 @@ export default function ParentDashboard({ email, onSignOut }: { email: string; o
       </form>
     </section>}
     <section style={styles.info}>
-      <div style={styles.infoIcon}>i</div><div><strong>Child account security</strong><p>Each child receives a unique student ID and a temporary password. The password is shown once and is not saved in the database. Student sign-in and first-login password change will be enabled in the next step.</p></div>
+      <div style={styles.infoIcon}>i</div><div><strong>Child account security</strong><p>Each child receives a unique student ID and a temporary password. The password is shown once and is not saved in the database. Student sign-in is available. Children must change their temporary password on first sign-in.</p></div>
     </section>
     <footer style={styles.footer}>Your parent account is separate from each child’s revision account.</footer>
   </main>;
