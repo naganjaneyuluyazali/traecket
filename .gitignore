@@ -1,1 +1,9 @@
-node_modules\ndist\n.DS_Store\n*.local\ncoverage\n.vscode\n
+node_modules
+dist
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+coverage
+.vscode
