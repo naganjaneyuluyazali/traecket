@@ -1,12 +1,12 @@
 import type {Subject,Topic} from './types';
 const now=new Date().toISOString();
 export const starterSubjects:Subject[]=[
-{id:'english-language',name:'English Language',examBoard:'Not set',colour:'#e8795a',createdAt:now},
-{id:'english-literature',name:'English Literature',examBoard:'Not set',colour:'#9b87d5',createdAt:now},
-{id:'mathematics',name:'Mathematics',examBoard:'Not set',colour:'#4c8cdb',createdAt:now},
-{id:'biology',name:'Biology',examBoard:'Not set',colour:'#3a9d83',createdAt:now},
-{id:'chemistry',name:'Chemistry',examBoard:'Not set',colour:'#d19b43',createdAt:now},
-{id:'physics',name:'Physics',examBoard:'Not set',colour:'#6584b8',createdAt:now},
+{id:'english-language',name:'English Language',examBoard:'AQA',colour:'#e8795a',createdAt:now},
+{id:'english-literature',name:'English Literature',examBoard:'AQA',colour:'#9b87d5',createdAt:now},
+{id:'mathematics',name:'Mathematics',examBoard:'Pearson Edexcel',colour:'#4c8cdb',createdAt:now},
+{id:'biology',name:'Biology',examBoard:'AQA',colour:'#3a9d83',createdAt:now},
+{id:'chemistry',name:'Chemistry',examBoard:'AQA',colour:'#d19b43',createdAt:now},
+{id:'physics',name:'Physics',examBoard:'AQA',colour:'#6584b8',createdAt:now},
 {id:'history',name:'History',examBoard:'Not set',colour:'#a97855',createdAt:now},
 {id:'geography',name:'Geography',examBoard:'Not set',colour:'#579b70',createdAt:now}
 ];
