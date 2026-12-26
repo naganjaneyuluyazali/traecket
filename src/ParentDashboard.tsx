@@ -7,6 +7,7 @@ type Student = {
   display_name: string;
   school_year: string;
   created_at: string;
+  auth_user_id: string | null;
 };
 
 type Progress = { subjects: { id: string }[]; topics: { status: string }[]; challengeAttempts: { score: number; answered: number; completed: boolean }[] };
