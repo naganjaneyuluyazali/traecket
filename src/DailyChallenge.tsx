@@ -6,12 +6,12 @@ import type {Subject,ChallengeAttempt} from './types';
 function todayKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 export default function DailyChallenge({subjects}:{subjects:Subject[]}){
  const date=todayKey(),questions=useMemo(()=>dailyQuestions(date,subjects),[date,subjects]);
- const [answers,setAnswers]=useState<Record<string,number>>({}),[checked,setChecked]=useState(false),[saved,setSaved]=useState(false),[showAll,setShowAll]=useState(false);
- useEffect(()=>{let live=true;(async()=>{const old=await db.challengeAttempt(date);if(live&&old){setAnswers(old.answers);setChecked(old.completed);setSaved(true);}})();return()=>{live=false;};},[date]);
+ const [answers,setAnswers]=useState<Record<string,number>>({}),[checked,setChecked]=useState(false),[showAll,setShowAll]=useState(false);
+ useEffect(()=>{let live=true;(async()=>{const old=await db.challengeAttempt(date);if(live&&old){setAnswers(old.answers);setChecked(old.completed);}})();return()=>{live=false;};},[date]);
  const score=questions.reduce((n,q)=>n+(answers[q.id]===q.answer?1:0),0),answered=Object.keys(answers).filter(k=>questions.some(q=>q.id===k)).length;
  const totalMarks=questions.reduce((n,q)=>n+q.marks,0);
- async function save(){const attempt:ChallengeAttempt={date,answers,score,answered,completed:true,updatedAt:new Date().toISOString()};await db.saveChallengeAttempt(attempt);setChecked(true);setSaved(true);}
- async function reset(){if(!confirm('Clear today’s answers and start again?'))return;setAnswers({});setChecked(false);setSaved(false);await db.deleteChallengeAttempt(date);}
+ async function save(){const attempt:ChallengeAttempt={date,answers,score,answered,completed:true,updatedAt:new Date().toISOString()};await db.saveChallengeAttempt(attempt);setChecked(true);}
+ async function reset(){if(!confirm('Clear today’s answers and start again?'))return;setAnswers({});setChecked(false);await db.deleteChallengeAttempt(date);}
  return <section className="daily-challenge">
   <div className="challenge-head"><div><span className="eyebrow">YOUR DAILY PRACTICE · {date}</span><h2><CalendarCheck size={21}/> Daily GCSE Challenge</h2><p>15 original exam-style questions. Take your time and learn from each explanation.</p></div><div className="challenge-score"><Target size={17}/><b>{answered}/15</b><small>answered</small></div></div>
   <div className="challenge-meta"><span>5 Mathematics</span><span>5 {questions[5]?.subjectName}</span><span>5 {questions[10]?.subjectName}</span><span>{totalMarks} marks available</span></div>
