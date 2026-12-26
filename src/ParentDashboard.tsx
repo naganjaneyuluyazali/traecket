@@ -9,10 +9,12 @@ type Student = {
   created_at: string;
 };
 
+type Progress = { subjects: { id: string }[]; topics: { status: string }[]; challengeAttempts: { score: number; answered: number; completed: boolean }[] };
 type CreatedCredentials = { studentUserId: string; temporaryPassword: string; displayName: string };
 
 export default function ParentDashboard({ email, onSignOut }: { email: string; onSignOut: () => void }) {
   const [students, setStudents] = useState<Student[]>([]);
+  const [progressByStudent, setProgressByStudent] = useState<Record<string, Progress>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -28,11 +30,27 @@ export default function ParentDashboard({ email, onSignOut }: { email: string; o
     if (!family) { setStudents([]); setLoading(false); return; }
     const { data, error: studentsError } = await supabase
       .from('students')
-      .select('id, student_user_id, display_name, school_year, created_at')
+      .select('id, student_user_id, display_name, school_year, created_at, auth_user_id')
       .eq('family_id', family.id)
       .order('created_at', { ascending: true });
     if (studentsError) setError(studentsError.message);
-    else setStudents(data ?? []);
+    else {
+      const childRows = data ?? [];
+      setStudents(childRows);
+      const authIds = childRows.map((child: Student) => child.auth_user_id).filter((id): id is string => Boolean(id));
+      if (authIds.length) {
+        const { data: progressRows, error: progressError } = await supabase
+          .from('student_progress')
+          .select('student_auth_user_id, payload')
+          .in('student_auth_user_id', authIds);
+        if (progressError) setError('Children loaded, but progress could not be retrieved: ' + progressError.message);
+        else {
+          const mapped: Record<string, Progress> = {};
+          for (const row of progressRows ?? []) mapped[row.student_auth_user_id] = row.payload as Progress;
+          setProgressByStudent(mapped);
+        }
+      } else setProgressByStudent({});
+    }
     setLoading(false);
   }
 
@@ -97,6 +115,24 @@ export default function ParentDashboard({ email, onSignOut }: { email: string; o
           {child ? <>
             <h3>{child.display_name}</h3><p style={styles.year}>{child.school_year}</p>
             <div style={styles.idBlock}><span>STUDENT ID</span><strong>{child.student_user_id}</strong></div>
+            {(() => {
+              const progress = child.auth_user_id ? progressByStudent[child.auth_user_id] : undefined;
+              const topics = progress?.topics ?? [];
+              const confident = topics.filter(topic => topic.status === 'confident').length;
+              const attempts = (progress?.challengeAttempts ?? []).filter(attempt => attempt.completed);
+              const average = attempts.length ? Math.round(attempts.reduce((sum, attempt) => sum + (attempt.answered ? attempt.score / attempt.answered : 0), 0) / attempts.length * 100) : 0;
+              return <div style={styles.progressPanel}>
+                <strong>Learning progress</strong>
+                <div style={styles.progressGrid}>
+                  <span><b>{topics.length}</b><small>Topics</small></span>
+                  <span><b>{confident}</b><small>Confident</small></span>
+                  <span><b>{topics.length ? Math.round(confident / topics.length * 100) : 0}%</b><small>Topic progress</small></span>
+                  <span><b>{attempts.length}</b><small>Challenges</small></span>
+                  <span><b>{attempts.length ? average + '%' : '—'}</b><small>Avg. challenge score</small></span>
+                </div>
+                {!progress && <p style={styles.smallNote}>Progress will appear after the student signs in and starts revising.</p>}
+              </div>;
+            })()}
             <p style={styles.smallNote}>Student account created. Passwords are not stored or displayed again.</p>
           </> : <>
             <h3>Child account slot</h3><p style={styles.year}>Available</p>
@@ -144,6 +180,8 @@ const styles: Record<string, React.CSSProperties> = {
   slot: { fontSize: 9, letterSpacing: 1.2, color: '#98a7a8', fontWeight: 800 },
   year: { fontSize: 12, color: '#6e8584', marginTop: 5 },
   idBlock: { marginTop: 18, padding: 12, borderRadius: 9, background: '#f4f7f7' },
+  progressPanel: { marginTop: 14, padding: 13, border: '1px solid #e2ecea', borderRadius: 10, background: '#fbfdfc', fontSize: 12, color: '#315f5b' },
+  progressGrid: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 12, marginTop: 12 },
   smallNote: { fontSize: 11, color: '#7e8d8d', lineHeight: 1.5 },
   placeholder: { color: '#829291', fontSize: 12, lineHeight: 1.6, minHeight: 39 },
   addButton: { width: '100%', border: 0, borderRadius: 8, padding: 12, background: '#28645e', color: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer', marginTop: 8 },
