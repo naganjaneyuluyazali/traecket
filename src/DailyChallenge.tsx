@@ -70,7 +70,7 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
   await refreshHistory();
  }
  async function reset(){
-  if(!confirm('Delete this date’s saved answers and start the challenge again?'))return;
+  if(!confirm('Reset this daily challenge? Your saved answers and score for this date will be cleared. The same questions will remain available to practise again.'))return;
   setAnswers({});
   setChecked(false);
   setHasAttempt(false);
@@ -153,7 +153,8 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
   </>:<div className="empty-state challenge-empty"><Target size={26}/><h3>{activeGroup?.subject.name??'No subject selected'}</h3><p>Questions for this subject are not in the bank yet. This subject will appear here once its question set is added.</p></div>}
 
   <div className="challenge-actions">
-   {!checked?<><span>{answered} of {questions.length} available questions answered</span><button className="primary-button" disabled={!loaded||!questions.length||answered!==questions.length} onClick={save}>Check all answers & save score</button></>:<><span><CheckCircle2 size={16}/> Challenge completed and saved</span><button className="outline-button" onClick={reset}><RotateCcw size={15}/> Try again</button></>}
+   {!checked?<><span>{answered} of {questions.length} available questions answered</span><button className="primary-button" disabled={!loaded||!questions.length||answered!==questions.length} onClick={save}>Check all answers & save score</button></>:<span><CheckCircle2 size={16}/> Challenge completed and saved</span>}
+   <button className="outline-button" disabled={!loaded||(!hasAttempt&&answered===0)} onClick={reset}><RotateCcw size={15}/> Reset challenge</button>
   </div>
  </section>;
 }
