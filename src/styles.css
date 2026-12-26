@@ -66,3 +66,7 @@ body{background:#f3f6f8}
 .history-date.active{border-color:#75aaa3;background:#edf5f4;color:#23645e}
 .history-empty{margin:10px 0 0;color:#8b999e;font-size:10px}
 @media(max-width:520px){.challenge-date-bar{gap:6px;padding:9px}.challenge-date-picker{order:0}.challenge-date-picker input{max-width:135px}.challenge-date-status{margin-left:0}.history-date{min-width:78px}}
+
+
+/* Student workspace notes */
+.notes-page{max-width:1120px;background:#fbfcfd;border:1px solid #e3e9eb;border-radius:14px;padding:26px;min-height:calc(100vh - 150px);box-shadow:0 3px 14px #233b4508}.notes-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}.notes-heading h2{font:800 22px Manrope,sans-serif;margin:6px 0 4px;color:#243b43}.notes-heading p{font-size:12px;color:#7d889a;margin:0}.notes-saved{font-size:10px;color:#357451;background:#edf6f1;padding:7px 10px;border-radius:20px;white-space:nowrap}.notes-editor{display:block;width:100%;min-height:calc(100vh - 270px);resize:vertical;border:1px solid #e1e8e9;border-radius:10px;padding:18px;background:#fff;color:#344057;font:14px/1.8 'DM Sans',sans-serif;outline-color:#8bb5ae}.notes-editor::placeholder{color:#a1abb1}@media(max-width:700px){.notes-page{padding:16px;min-height:calc(100vh - 190px)}.notes-editor{min-height:calc(100vh - 320px)}.notes-heading{flex-direction:column}}
