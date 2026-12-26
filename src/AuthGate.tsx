@@ -125,5 +125,4 @@ const success: React.CSSProperties = { color: '#166534', fontSize: 13, marginTop
 const failure: React.CSSProperties = { color: '#b91c1c', fontSize: 13, marginTop: 16 };
 const switchText: React.CSSProperties = { color: '#64748b', fontSize: 13, textAlign: 'center', marginTop: 18 };
 const footnote: React.CSSProperties = { borderTop: '1px solid #e2e8f0', paddingTop: 18, marginTop: 24, color: '#64748b', fontSize: 12, lineHeight: 1.6 };
-const accountBar: React.CSSProperties = { position: 'fixed', zIndex: 20, right: 16, top: 12, display: 'flex', gap: 12, alignItems: 'center', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: '8px 12px', fontSize: 11, color: '#475569', boxShadow: '0 4px 16px rgba(0,0,0,.06)' };
 const linkButton: React.CSSProperties = { border: 0, background: 'transparent', color: '#3155a4', fontWeight: 700, cursor: 'pointer' };
