@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import App from './App';
 import ParentDashboard from './ParentDashboard';
+import { createStudentDb } from './studentDb';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 type Mode = 'parent-signup' | 'parent-login' | 'student-login';
@@ -134,6 +135,7 @@ export default function AuthGate() {
 
 function StudentPortal({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [profile, setProfile] = useState<{ display_name: string; school_year: string; must_change_password: boolean } | null>(null);
+  const [studentDb] = useState(() => createStudentDb(user.id));
   const [loading, setLoading] = useState(true);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -170,7 +172,7 @@ function StudentPortal({ user, onSignOut }: { user: User; onSignOut: () => void 
   }
 
   if (loading) return <main style={page}><section style={panel}>Loading your student account…</section></main>;
-  if (ready && profile) return <main><header style={studentHeader}><div><strong style={brand}>traecket</strong><span style={studentName}>{profile.display_name} · {profile.school_year}</span></div><button onClick={onSignOut} style={signOutButton}>Sign out</button></header><App /></main>;
+  if (ready && profile) return <main><header style={studentHeader}><div><strong style={brand}>traecket</strong><span style={studentName}>{profile.display_name} · {profile.school_year}</span></div><button onClick={onSignOut} style={signOutButton}>Sign out</button></header><App key={user.id} storage={studentDb} /></main>;
   return <main style={page}><section style={panel}>
     <div style={brand}>traecket</div><p style={eyebrow}>STUDENT ACCOUNT</p>
     <h1 style={heading}>Welcome{profile ? ', ' + profile.display_name : ''}</h1>
