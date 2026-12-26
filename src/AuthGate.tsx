@@ -1,73 +1,83 @@
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import App from './App';
 import ParentDashboard from './ParentDashboard';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
-type Props = { children?: never };
-type Mode = 'signup' | 'login';
+type Mode = 'parent-signup' | 'parent-login' | 'student-login';
 
-export default function AuthGate(_props: Props) {
-  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+export default function AuthGate() {
+  const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState('');
+  const [studentId, setStudentId] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<Mode>('signup');
+  const [mode, setMode] = useState<Mode>('parent-signup');
   const [busy, setBusy] = useState(true);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!supabase) { setBusy(false); return; }
-    const client = supabase;
     let alive = true;
-    const initialise = async () => {
+    const client = supabase;
+    void (async () => {
       const { data, error: sessionError } = await client.auth.getSession();
       if (!alive) return;
       if (sessionError) setError(sessionError.message);
-      if (data.session?.user.email) {
+      const currentUser = data.session?.user ?? null;
+      if (currentUser && currentUser.user_metadata?.account_type !== 'student') {
         const { error: familyError } = await client.rpc('ensure_my_family');
         if (familyError) setError(familyError.message);
-        else setSessionEmail(data.session.user.email);
+        else setUser(currentUser);
+      } else {
+        setUser(currentUser);
       }
       setBusy(false);
-    };
-    void initialise();
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      if (alive) setSessionEmail(session?.user.email ?? null);
+    })();
+    const { data: listener } = client.auth.onAuthStateChange((event, session) => {
+      if (!alive) return;
+      if (event === 'SIGNED_OUT' || !session) setUser(null);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
 
-  async function submitCredentials(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
-    setBusy(true); setError(''); setMessage('');
-    const cleanEmail = email.trim().toLowerCase();
-    if (mode === 'signup') {
-      const { data, error: authError } = await supabase.auth.signUp({
-        email: cleanEmail,
-        password,
-        options: { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
-      });
-      if (authError) {
-        setError(authError.message);
-      } else if (!data.session) {
-        setError('Email confirmation is still enabled in Supabase. Turn off Confirm email under Authentication → Providers → Email, then try again. No email will be sent by Traecket.');
-      } else {
+    setBusy(true); setError('');
+    if (mode === 'student-login') {
+      const cleanId = studentId.trim().toUpperCase();
+      if (!/^TRK-[A-HJ-NP-Z2-9]{6}$/.test(cleanId)) {
+        setError('Enter the student ID exactly as shown by your parent.');
+        setBusy(false);
+        return;
+      }
+      const syntheticEmail = cleanId.toLowerCase() + '@students.traecket.invalid';
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({ email: syntheticEmail, password });
+      if (signInError) setError('Student ID or password is incorrect. Please try again.');
+      else if (data.user?.user_metadata?.account_type !== 'student') {
+        await supabase.auth.signOut();
+        setError('This account is not a student account.');
+      } else setUser(data.user);
+    } else if (mode === 'parent-signup') {
+      const cleanEmail = email.trim().toLowerCase();
+      const { data, error: authError } = await supabase.auth.signUp({ email: cleanEmail, password });
+      if (authError) setError(authError.message);
+      else if (!data.session || !data.user) setError('Email confirmation must be disabled in Supabase for this version.');
+      else {
         const { error: familyError } = await supabase.rpc('ensure_my_family');
         if (familyError) setError(familyError.message);
-        else setSessionEmail(data.user?.email ?? cleanEmail);
+        else setUser(data.user);
       }
     } else {
-      const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password,
-      });
-      if (authError) {
-        setError(authError.message);
-      } else if (data.user?.email) {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (authError) setError(authError.message);
+      else if (data.user?.user_metadata?.account_type === 'student') {
+        await supabase.auth.signOut();
+        setError('Please use the student sign-in option for child accounts.');
+      } else if (data.user) {
         const { error: familyError } = await supabase.rpc('ensure_my_family');
         if (familyError) setError(familyError.message);
-        else setSessionEmail(data.user.email);
+        else setUser(data.user);
       }
     }
     setBusy(false);
@@ -77,52 +87,119 @@ export default function AuthGate(_props: Props) {
     if (!supabase) return;
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) setError(signOutError.message);
-    else setSessionEmail(null);
+    else setUser(null);
   }
 
   if (!isSupabaseConfigured || !supabase) return <App />;
-  if (busy && !sessionEmail) return <main style={page}><section style={panel}>Loading your account…</section></main>;
-  if (sessionEmail) return <ParentDashboard email={sessionEmail} onSignOut={() => void signOut()} />;
+  if (busy && !user) return <main style={page}><section style={panel}>Loading your account…</section></main>;
+  if (user) {
+    if (user.user_metadata?.account_type === 'student') return <StudentPortal user={user} onSignOut={() => void signOut()} />;
+    return <ParentDashboard email={user.email ?? ''} onSignOut={() => void signOut()} />;
+  }
 
+  const studentMode = mode === 'student-login';
+  const parentSignup = mode === 'parent-signup';
   return <main style={page}>
     <section style={panel}>
       <div style={brand}>traecket</div>
       <p style={eyebrow}>GCSE REVISION TRACKER</p>
-      <h1 style={heading}>{mode === 'signup' ? 'Create your parent account' : 'Parent sign in'}</h1>
-      <p style={intro}>{mode === 'signup'
-        ? 'Create your account with your email address and a password. Your email is used as your account ID only. Traecket will not send a verification email.'
-        : 'Enter the email address and password you used when creating your parent account.'}</p>
-      <form onSubmit={submitCredentials}>
-        <label style={label} htmlFor="parent-email">Parent email address</label>
-        <input id="parent-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" style={field}/>
-        <label style={label} htmlFor="parent-password">Password</label>
-        <input id="parent-password" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'} style={field}/>
-        <button type="submit" disabled={busy} style={primary}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create parent account' : 'Sign in'}</button>
+      <h1 style={heading}>{studentMode ? 'Student sign in' : parentSignup ? 'Create your parent account' : 'Parent sign in'}</h1>
+      <p style={intro}>{studentMode
+        ? 'Sign in with the student ID and temporary password your parent gave you.'
+        : parentSignup
+          ? 'Create your account with your email address and a password. No verification email is sent.'
+          : 'Enter the email address and password for your parent account.'}</p>
+      <form onSubmit={submit}>
+        {studentMode ? <>
+          <label style={label} htmlFor="student-id">Student ID</label>
+          <input id="student-id" autoComplete="username" required value={studentId} onChange={e => setStudentId(e.target.value.toUpperCase())} placeholder="TRK-ABC234" style={field}/>
+        </> : <>
+          <label style={label} htmlFor="parent-email">Parent email address</label>
+          <input id="parent-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" style={field}/>
+        </>}
+        <label style={label} htmlFor="account-password">{studentMode ? 'Password' : 'Password'}</label>
+        <input id="account-password" type="password" autoComplete={parentSignup ? 'new-password' : 'current-password'} minLength={parentSignup ? 8 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={parentSignup ? 'At least 8 characters' : 'Enter your password'} style={field}/>
+        <button type="submit" disabled={busy} style={primary}>{busy ? 'Please wait…' : studentMode ? 'Sign in as student' : parentSignup ? 'Create parent account' : 'Sign in'}</button>
       </form>
-      <p style={switchText}>
-        {mode === 'signup' ? 'Already registered? ' : 'New to Traecket? '}
-        <button type="button" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setError(''); setMessage(''); }} style={linkButton}>
-          {mode === 'signup' ? 'Sign in' : 'Create an account'}
-        </button>
-      </p>
-      {message && <p role="status" style={success}>{message}</p>}
+      <div style={modeLinks}>
+        <button type="button" onClick={() => { setMode('student-login'); setPassword(''); setError(''); }} style={linkButton}>Student sign in</button>
+        <button type="button" onClick={() => { setMode('parent-login'); setPassword(''); setError(''); }} style={linkButton}>Parent sign in</button>
+        <button type="button" onClick={() => { setMode('parent-signup'); setPassword(''); setError(''); }} style={linkButton}>Parent registration</button>
+      </div>
       {error && <p role="alert" style={failure}>{error}</p>}
-      <p style={footnote}>You can add up to two children after signing in. Each child will have their own student ID and password. Email verification and email notifications are not used in this version.</p>
+      <p style={footnote}>Parents manage up to two child accounts. Children use their own student ID and password.</p>
     </section>
   </main>;
 }
 
+function StudentPortal({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+  const [profile, setProfile] = useState<{ display_name: string; school_year: string; must_change_password: boolean } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) return;
+    void (async () => {
+      const { data, error: profileError } = await supabase.from('students')
+        .select('display_name, school_year, must_change_password')
+        .eq('auth_user_id', user.id).maybeSingle();
+      if (profileError) setError(profileError.message);
+      else if (!data) setError('We could not find your student profile. Please ask your parent to contact support.');
+      else { setProfile(data); setReady(!data.must_change_password); }
+      setLoading(false);
+    })();
+  }, [user.id]);
+
+  async function changePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !profile) return;
+    setError('');
+    if (newPassword.length < 8) { setError('Your new password must be at least 8 characters.'); return; }
+    if (newPassword !== confirmPassword) { setError('The passwords do not match.'); return; }
+    setSaving(true);
+    const { error: passwordError } = await supabase.auth.updateUser({ password: newPassword });
+    if (passwordError) { setError(passwordError.message); setSaving(false); return; }
+    const { error: flagError } = await supabase.rpc('complete_my_student_password_change');
+    if (flagError) setError('Your password was changed, but we could not finish updating your student account. Please try again or ask your parent for help.');
+    else { setProfile({ ...profile, must_change_password: false }); setReady(true); }
+    setSaving(false);
+  }
+
+  if (loading) return <main style={page}><section style={panel}>Loading your student account…</section></main>;
+  if (ready && profile) return <main><header style={studentHeader}><div><strong style={brand}>traecket</strong><span style={studentName}>{profile.display_name} · {profile.school_year}</span></div><button onClick={onSignOut} style={signOutButton}>Sign out</button></header><App /></main>;
+  return <main style={page}><section style={panel}>
+    <div style={brand}>traecket</div><p style={eyebrow}>STUDENT ACCOUNT</p>
+    <h1 style={heading}>Welcome{profile ? ', ' + profile.display_name : ''}</h1>
+    <p style={intro}>Before you start revising, create your own password. Your parent’s temporary password will stop working.</p>
+    <form onSubmit={changePassword}>
+      <label style={label} htmlFor="new-student-password">New password</label>
+      <input id="new-student-password" type="password" minLength={8} required autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="At least 8 characters" style={field}/>
+      <label style={label} htmlFor="confirm-student-password">Confirm new password</label>
+      <input id="confirm-student-password" type="password" minLength={8} required autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Enter it again" style={field}/>
+      <button type="submit" disabled={saving} style={primary}>{saving ? 'Updating password…' : 'Save new password'}</button>
+    </form>
+    {error && <p role="alert" style={failure}>{error}</p>}
+    <button type="button" onClick={onSignOut} style={linkButton}>Sign out</button>
+  </section></main>;
+}
+
 const page: React.CSSProperties = { minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: '#f4f6fb', fontFamily: 'Inter, system-ui, sans-serif', color: '#172554' };
 const panel: React.CSSProperties = { width: '100%', maxWidth: 440, boxSizing: 'border-box', background: '#fff', padding: 36, borderRadius: 20, boxShadow: '0 16px 50px rgba(23,37,84,.08)' };
-const brand: React.CSSProperties = { fontSize: 28, fontWeight: 800, letterSpacing: '-1.5px' };
+const brand: React.CSSProperties = { fontSize: 28, fontWeight: 800, letterSpacing: '-1.5px', color: '#204f4d' };
 const eyebrow: React.CSSProperties = { color: '#64748b', fontSize: 11, fontWeight: 700, letterSpacing: 1.4, marginTop: 8 };
 const heading: React.CSSProperties = { fontSize: 27, lineHeight: 1.2, margin: '24px 0 10px' };
 const intro: React.CSSProperties = { color: '#64748b', lineHeight: 1.6, fontSize: 14, marginBottom: 24 };
 const label: React.CSSProperties = { display: 'block', fontSize: 13, fontWeight: 650, marginBottom: 8 };
 const field: React.CSSProperties = { boxSizing: 'border-box', width: '100%', padding: '13px 14px', border: '1px solid #cbd5e1', borderRadius: 10, fontSize: 15, marginBottom: 16 };
 const primary: React.CSSProperties = { width: '100%', padding: 14, border: 0, borderRadius: 10, background: '#2448a5', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer' };
-const success: React.CSSProperties = { color: '#166534', fontSize: 13, marginTop: 16 };
 const failure: React.CSSProperties = { color: '#b91c1c', fontSize: 13, marginTop: 16 };
-const switchText: React.CSSProperties = { color: '#64748b', fontSize: 13, textAlign: 'center', marginTop: 18 };
 const footnote: React.CSSProperties = { borderTop: '1px solid #e2e8f0', paddingTop: 18, marginTop: 24, color: '#64748b', fontSize: 12, lineHeight: 1.6 };
-const linkButton: React.CSSProperties = { border: 0, background: 'transparent', color: '#3155a4', fontWeight: 700, cursor: 'pointer' };
+const linkButton: React.CSSProperties = { border: 0, background: 'transparent', color: '#3155a4', fontWeight: 700, cursor: 'pointer', padding: '8px 4px' };
+const modeLinks: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginTop: 14 };
+const studentHeader: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 28px', background: '#fff', borderBottom: '1px solid #e2e8f0', fontFamily: 'Inter, system-ui, sans-serif' };
+const studentName: React.CSSProperties = { display: 'block', fontSize: 12, color: '#64748b', marginTop: 3 };
+const signOutButton: React.CSSProperties = { border: '1px solid #d9e3e3', borderRadius: 8, background: '#fff', padding: '9px 13px', color: '#315f5b', fontWeight: 700, cursor: 'pointer' };
