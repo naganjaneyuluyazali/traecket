@@ -9,7 +9,7 @@ function todayKey(){
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
 
-export default function DailyChallenge({subjects}:{subjects:Subject[]}){
+export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[];storage?:typeof db}){
  const date=todayKey();
  const questions=useMemo(()=>dailyQuestions(date,subjects),[date,subjects]);
  const [answers,setAnswers]=useState<Record<string,number>>({});
@@ -20,7 +20,7 @@ export default function DailyChallenge({subjects}:{subjects:Subject[]}){
  useEffect(()=>{
   let live=true;
   (async()=>{
-   const old=await db.challengeAttempt(date);
+   const old=await storage.challengeAttempt(date);
    if(live&&old){setAnswers(old.answers);setChecked(old.completed);}
   })();
   return()=>{live=false;};
@@ -45,7 +45,7 @@ export default function DailyChallenge({subjects}:{subjects:Subject[]}){
 
  async function save(){
   const attempt:ChallengeAttempt={date,answers,score,answered,completed:true,updatedAt:new Date().toISOString()};
-  await db.saveChallengeAttempt(attempt);
+  await storage.saveChallengeAttempt(attempt);
   setChecked(true);
  }
  async function reset(){
@@ -53,7 +53,7 @@ export default function DailyChallenge({subjects}:{subjects:Subject[]}){
   setAnswers({});
   setChecked(false);
   setSubjectIndexes({});
-  await db.deleteChallengeAttempt(date);
+  await storage.deleteChallengeAttempt(date);
  }
  function moveQuestion(next:number){
   if(!activeGroup)return;
@@ -82,7 +82,7 @@ export default function DailyChallenge({subjects}:{subjects:Subject[]}){
   {checked&&<div className="challenge-result">
    <Trophy size={23}/>
    <div><b>Today's result: {score}/{questions.length} correct</b>
-    <p>{score>=Math.ceil(questions.length*.8)?'Excellent work — keep challenging yourself.':score>=Math.ceil(questions.length*.55)?'Good effort. Review the explanations for the questions you missed.':'A useful practice session. Revisit the topics and try again tomorrow.'} Your answers are saved on this device.</p>
+    <p>{score>=Math.ceil(questions.length*.8)?'Excellent work — keep challenging yourself.':score>=Math.ceil(questions.length*.55)?'Good effort. Review the explanations for the questions you missed.':'A useful practice session. Revisit the topics and try again tomorrow.'} Your answers are saved to your student account.</p>
    </div>
   </div>}
 
