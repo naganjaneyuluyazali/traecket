@@ -50,7 +50,14 @@ Deno.serve(async request => {
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: family, error: familyError } = await admin
     .from('families').select('id').eq('parent_auth_user_id', userData.user.id).maybeSingle();
-  if (familyError || !family) return json({ error: 'We could not find your parent account. Sign out and sign in again.' }, 403);
+  if (familyError) {
+    console.error('create-student family lookup failed:', familyError.code, familyError.message);
+    return json({ error: 'The parent record lookup failed. Please check the create-student function logs in Supabase.' }, 500);
+  }
+  if (!family) {
+    console.error('create-student: no family row matched the authenticated parent in the configured project.');
+    return json({ error: 'No matching parent record was found in the project configured for this function.' }, 403);
+  }
 
   const { count, error: countError } = await admin
     .from('students').select('id', { count: 'exact', head: true }).eq('family_id', family.id);
