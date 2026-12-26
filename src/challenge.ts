@@ -33,12 +33,10 @@ q('lit4','english-literature','English Literature','AQA','Modern text','Theme',3
 q('lit5','english-literature','English Literature','AQA','Unseen poetry','Comparison',3,'Higher','When comparing two poems about loss, which approach is strongest?',['Retell each poem separately','Compare how both poets use methods and structure to present loss','Only compare the number of lines','State which poem is better'],1,'A strong comparison analyses similarities and differences in methods, structure and meanings, using evidence from both poems.')
 ];
 export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:string}[]){
- const day=Number(dateKey.replace(/-/g,''))||0;
  const board=(id:string,fallback:string)=>subjects.find(s=>s.id===id)?.examBoard||fallback;
- const maths=questionBank.filter(x=>x.subjectId==='mathematics').slice(0,5);
- const scienceId=['biology','chemistry','physics'][day%3];
- const englishId=day%2===0?'english-language':'english-literature';
- const science=questionBank.filter(x=>x.subjectId===scienceId);
- const english=questionBank.filter(x=>x.subjectId===englishId);
- return [...maths,...science,...english].map(x=>({...x,examBoard:board(x.subjectId,x.examBoard)}));
+ return subjects.flatMap(subject=>questionBank
+  .filter(question=>question.subjectId===subject.id)
+  .slice(0,4)
+  .map(question=>({...question,examBoard:board(question.subjectId,question.examBoard)}))
+ );
 }
