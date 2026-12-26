@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import App from './App';
+import { Settings } from 'lucide-react';
 import ParentDashboard from './ParentDashboard';
 import { createStudentDb } from './studentDb';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -142,6 +143,7 @@ function StudentPortal({ user, onSignOut }: { user: User; onSignOut: () => void 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -172,7 +174,7 @@ function StudentPortal({ user, onSignOut }: { user: User; onSignOut: () => void 
   }
 
   if (loading) return <main style={page}><section style={panel}>Loading your student account…</section></main>;
-  if (ready && profile) return <main><header style={studentHeader}><strong style={brand}>traecket</strong><div style={studentActions}><div style={studentIdentity}><span style={studentLabel}>SIGNED IN AS</span><strong style={studentDisplayName}>{profile.display_name}</strong><span style={studentYear}>{profile.school_year}</span></div><button onClick={onSignOut} style={signOutButton}>Sign out</button></div></header><App key={user.id} storage={studentDb} /></main>;
+  if (ready && profile) return <main><header style={studentHeader}><strong style={brand}>traecket</strong><div style={studentActions}><div style={studentIdentity}><span style={studentLabel}>SIGNED IN AS</span><strong style={studentDisplayName}>{profile.display_name}</strong><span style={studentYear}>{profile.school_year}</span></div><button type="button" onClick={() => setSettingsOpen(open => !open)} aria-expanded={settingsOpen} style={settingsButton}><Settings size={15}/> Settings</button><button onClick={onSignOut} style={signOutButton}>Sign out</button></div></header>{settingsOpen && <section style={settingsPanel} aria-label="Student settings"><h2 style={settingsTitle}>Settings</h2></section>}<App key={user.id} storage={studentDb} /></main>;
   return <main style={page}><section style={panel}>
     <div style={brand}>traecket</div><p style={eyebrow}>STUDENT ACCOUNT</p>
     <h1 style={heading}>Welcome{profile ? ', ' + profile.display_name : ''}</h1>
@@ -208,4 +210,7 @@ const studentIdentity: React.CSSProperties = { display: 'flex', alignItems: 'cen
 const studentLabel: React.CSSProperties = { fontSize: 9, fontWeight: 800, letterSpacing: 1, color: '#94a3b8' };
 const studentDisplayName: React.CSSProperties = { fontSize: 14, color: '#1e293b' };
 const studentYear: React.CSSProperties = { fontSize: 11, color: '#315f5b', background: '#e8f3f1', borderRadius: 20, padding: '5px 9px', fontWeight: 700 };
+const settingsButton: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 7, border: '1px solid #d9e3e3', borderRadius: 8, background: '#f8fbfb', padding: '9px 13px', color: '#315f5b', fontWeight: 700, cursor: 'pointer' };
+const settingsPanel: React.CSSProperties = { minHeight: 220, margin: '20px 28px', padding: 22, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, boxShadow: '0 6px 20px rgba(23,37,84,.04)' };
+const settingsTitle: React.CSSProperties = { margin: 0, fontSize: 18, color: '#1e293b' };
 const signOutButton: React.CSSProperties = { border: '1px solid #d9e3e3', borderRadius: 8, background: '#fff', padding: '9px 13px', color: '#315f5b', fontWeight: 700, cursor: 'pointer' };
