@@ -45,3 +45,24 @@ body{background:#f3f6f8}
 .challenge-navigation{max-width:none;margin:14px 0 0}
 .challenge-result{background:#edf6f1;border-color:#d8e9df;color:#326c50}
 @media(max-width:700px){.daily-challenge{padding:16px}}
+
+
+.challenge-date-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:16px 0 12px;padding:11px 12px;background:#f5f8f8;border:1px solid #e5ebeb;border-radius:10px}
+.challenge-date-picker{display:flex;align-items:center;gap:8px;color:#52676c;font-size:11px;font-weight:700}
+.challenge-date-picker input{border:1px solid #d8e2e3;border-radius:7px;background:#fff;padding:7px 9px;color:#344b50;font:600 11px 'DM Sans',sans-serif}
+.challenge-date-bar .outline-button{padding:7px 9px}
+.challenge-date-bar .text-button{margin:0 0 0 2px}
+.challenge-date-status{margin-left:auto;padding:6px 9px;border-radius:20px;background:#fff2df;color:#9b6a27;font-size:10px;font-weight:700}
+.challenge-date-status.complete{background:#eaf5ef;color:#357451}
+.challenge-history{margin:12px 0 15px;padding:13px 14px;border:1px solid #e5ebeb;border-radius:10px;background:#fff}
+.history-title{display:flex;align-items:center;gap:7px;color:#53666d;font-size:11px}
+.history-title b{font-size:11px}
+.history-title span{margin-left:auto;color:#94a0a5;font-size:10px}
+.history-dates{display:flex;gap:8px;overflow-x:auto;padding:11px 1px 2px}
+.history-date{min-width:88px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:9px 10px;border:1px solid #e5ebeb;border-radius:8px;background:#fbfcfc;color:#52636a}
+.history-date span{font-size:10px;color:#77868c}
+.history-date b{font:700 14px Manrope,sans-serif}
+.history-date small{font-size:9px;color:#8b999e}
+.history-date.active{border-color:#75aaa3;background:#edf5f4;color:#23645e}
+.history-empty{margin:10px 0 0;color:#8b999e;font-size:10px}
+@media(max-width:520px){.challenge-date-bar{gap:6px;padding:9px}.challenge-date-picker{order:0}.challenge-date-picker input{max-width:135px}.challenge-date-status{margin-left:0}.history-date{min-width:78px}}
