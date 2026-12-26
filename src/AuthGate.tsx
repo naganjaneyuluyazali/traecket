@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import App from './App';
+import ParentDashboard from './ParentDashboard';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
 type Props = { children?: never };
@@ -81,7 +82,7 @@ export default function AuthGate(_props: Props) {
 
   if (!isSupabaseConfigured || !supabase) return <App />;
   if (busy && !sessionEmail) return <main style={page}><section style={panel}>Loading your account…</section></main>;
-  if (sessionEmail) return <><div style={accountBar}><span>Parent account: {sessionEmail} · Learning data is currently saved on this device.</span><button onClick={() => void signOut()} style={linkButton}>Sign out</button></div><App /></>;
+  if (sessionEmail) return <ParentDashboard email={sessionEmail} onSignOut={() => void signOut()} />;
 
   return <main style={page}>
     <section style={panel}>
