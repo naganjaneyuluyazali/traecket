@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
-import {CalendarCheck,CheckCircle2,ChevronLeft,ChevronRight,RotateCcw,Target,Trophy} from 'lucide-react';
+import {CalendarCheck,CheckCircle2,ChevronLeft,ChevronRight,RotateCcw,Target,Trophy,History} from 'lucide-react';
 import {db} from './db';
 import {dailyQuestions} from './challenge';
 import type {Subject,ChallengeAttempt} from './types';
@@ -8,23 +8,41 @@ function todayKey(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
+function displayDate(value:string){
+ return new Date(value+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
 
 export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[];storage?:typeof db}){
- const date=todayKey();
+ const today=todayKey();
+ const [date,setDate]=useState(today);
  const questions=useMemo(()=>dailyQuestions(date,subjects),[date,subjects]);
  const [answers,setAnswers]=useState<Record<string,number>>({});
  const [checked,setChecked]=useState(false);
  const [activeSubjectId,setActiveSubjectId]=useState(subjects[0]?.id??'');
  const [subjectIndexes,setSubjectIndexes]=useState<Record<string,number>>({});
+ const [history,setHistory]=useState<ChallengeAttempt[]>([]);
+ const [loaded,setLoaded]=useState(false);
+ const [hasAttempt,setHasAttempt]=useState(false);
 
+ async function refreshHistory(){
+  const attempts=await storage.challengeAttempts();
+  setHistory([...attempts].sort((a,b)=>b.date.localeCompare(a.date)));
+ }
  useEffect(()=>{
   let live=true;
+  setLoaded(false);
+  setAnswers({});
+  setChecked(false);
+  setHasAttempt(false);
+  setSubjectIndexes({});
   (async()=>{
-   const old=await storage.challengeAttempt(date);
-   if(live&&old){setAnswers(old.answers);setChecked(old.completed);}
-  })();
+   const [old]=await Promise.all([storage.challengeAttempt(date),refreshHistory()]);
+   if(!live)return;
+   if(old){setAnswers(old.answers);setChecked(old.completed);setHasAttempt(true);}
+   setLoaded(true);
+  })().catch(error=>{console.error('Could not load challenge history',error);if(live)setLoaded(true);});
   return()=>{live=false;};
- },[date]);
+ },[date,storage]);
 
  useEffect(()=>{
   if(subjects.length&&!subjects.some(s=>s.id===activeSubjectId))setActiveSubjectId(subjects[0].id);
@@ -42,65 +60,79 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
  const answered=questions.filter(q=>answers[q.id]!==undefined).length;
  const totalMarks=questions.reduce((n,q)=>n+q.marks,0);
  const availableSubjects=questionsBySubject.filter(group=>group.questions.length>0).length;
+ const isToday=date===today;
 
  async function save(){
   const attempt:ChallengeAttempt={date,answers,score,answered,completed:true,updatedAt:new Date().toISOString()};
   await storage.saveChallengeAttempt(attempt);
   setChecked(true);
+  setHasAttempt(true);
+  await refreshHistory();
  }
  async function reset(){
-  if(!confirm('Clear today’s answers and start again?'))return;
+  if(!confirm('Delete this date’s saved answers and start the challenge again?'))return;
   setAnswers({});
   setChecked(false);
+  setHasAttempt(false);
   setSubjectIndexes({});
   await storage.deleteChallengeAttempt(date);
+  await refreshHistory();
  }
  function moveQuestion(next:number){
   if(!activeGroup)return;
   setSubjectIndexes(indexes=>({...indexes,[activeGroup.subject.id]:Math.max(0,Math.min(activeQuestions.length-1,next))}));
  }
-
+ function shiftDate(days:number){
+  const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+days);
+  const next=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  if(next<=today)setDate(next);
+ }
  const chosen=question?answers[question.id]:undefined;
  const correct=question?chosen===question.answer:false;
 
  return <section className="daily-challenge">
   <div className="challenge-head">
    <div>
-    <span className="eyebrow">YOUR DAILY PRACTICE · {date}</span>
+    <span className="eyebrow">DAILY PRACTICE · {displayDate(date).toUpperCase()}</span>
     <h2><CalendarCheck size={21}/> Daily GCSE Challenge</h2>
-    <p>Choose a subject, answer one question at a time, and track your progress.</p>
+    <p>{isToday?'Complete today’s questions and build a consistent revision habit.':'Review or complete the challenge for this date.'}</p>
    </div>
    <div className="challenge-score"><Target size={17}/><b>{answered}/{questions.length}</b><small>answered</small></div>
   </div>
 
+  <div className="challenge-date-bar">
+   <button className="outline-button" aria-label="Previous day" onClick={()=>shiftDate(-1)}><ChevronLeft size={16}/></button>
+   <label className="challenge-date-picker"><CalendarCheck size={16}/><span>Date</span><input type="date" value={date} max={today} onChange={e=>e.target.value&&setDate(e.target.value)}/></label>
+   <button className="outline-button" aria-label="Next day" disabled={isToday} onClick={()=>shiftDate(1)}><ChevronRight size={16}/></button>
+   {!isToday&&<button className="text-button" onClick={()=>setDate(today)}>Go to today</button>}
+   <span className={'challenge-date-status '+(checked?'complete':'')}>{checked?'Completed':hasAttempt?'Saved attempt':'Not completed'}</span>
+  </div>
+
+  <div className="challenge-history">
+   <div className="history-title"><History size={16}/><b>Challenge history</b><span>{history.length} saved {history.length===1?'day':'days'}</span></div>
+   {history.length?<div className="history-dates">{history.map(item=><button key={item.date} className={'history-date'+(item.date===date?' active':'')} onClick={()=>setDate(item.date)}><span>{new Date(item.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><b>{item.score}/{Math.max(item.answered,questions.length)}</b><small>{item.completed?'Completed':'In progress'}</small></button>)}</div>:<p className="history-empty">Your completed daily challenges will appear here, organised by date.</p>}
+  </div>
+
   <div className="challenge-meta">
-   <span>{questions.length} questions available today</span>
+   <span>{questions.length} questions available</span>
    <span>{totalMarks} marks available</span>
    <span>{availableSubjects} of {subjects.length} subject banks ready</span>
   </div>
 
   {checked&&<div className="challenge-result">
    <Trophy size={23}/>
-   <div><b>Today's result: {score}/{questions.length} correct</b>
-    <p>{score>=Math.ceil(questions.length*.8)?'Excellent work — keep challenging yourself.':score>=Math.ceil(questions.length*.55)?'Good effort. Review the explanations for the questions you missed.':'A useful practice session. Revisit the topics and try again tomorrow.'} Your answers are saved to your student account.</p>
+   <div><b>{isToday?"Today's":displayDate(date)+"'s"} result: {score}/{questions.length} correct</b>
+    <p>{score>=Math.ceil(questions.length*.8)?'Excellent work — keep challenging yourself.':score>=Math.ceil(questions.length*.55)?'Good effort. Review the explanations for the questions you missed.':'A useful practice session. Revisit the topics and try again.'} Your answers are saved to your student account.</p>
    </div>
   </div>}
 
   <div className="challenge-subject-tabs" role="tablist" aria-label="Choose a GCSE subject">
-   {questionsBySubject.map(({subject,questions:subjectQuestions})=><button
-    key={subject.id}
-    type="button"
-    role="tab"
-    aria-selected={activeGroup?.subject.id===subject.id}
-    className={'challenge-subject-tab'+(activeGroup?.subject.id===subject.id?' active':'')}
-    onClick={()=>setActiveSubjectId(subject.id)}
-   >
-    <span>{subject.name}</span>
-    <small>{subjectQuestions.length?subjectQuestions.length+' questions':'Question bank coming soon'}</small>
+   {questionsBySubject.map(({subject,questions:subjectQuestions})=><button key={subject.id} type="button" role="tab" aria-selected={activeGroup?.subject.id===subject.id} className={'challenge-subject-tab'+(activeGroup?.subject.id===subject.id?' active':'')} onClick={()=>setActiveSubjectId(subject.id)}>
+    <span>{subject.name}</span><small>{subjectQuestions.length?subjectQuestions.length+' questions':'Question bank coming soon'}</small>
    </button>)}
   </div>
 
-  {question?<>
+  {!loaded?<div className="loading">Loading this day’s challenge…</div>:question?<>
    <div className="challenge-single-question">
     <div className="question-top"><span>QUESTION {activeIndex+1} OF {activeQuestions.length}</span><span>{question.marks} marks · {question.difficulty}</span></div>
     <div className="question-progress"><i style={{width:((activeIndex+1)/activeQuestions.length*100)+'%'}}/></div>
@@ -108,31 +140,20 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
     <div className="answer-options">
      {question.options.map((option,index)=><label key={index} className={'answer-option '+(checked&&index===question.answer?'is-correct':'')+(checked&&chosen===index&&!correct?' is-wrong':'')}>
       <input type="radio" name={question.id} checked={chosen===index} disabled={checked} onChange={()=>setAnswers(current=>({...current,[question.id]:index}))}/>
-      <span>{String.fromCharCode(65+index)}.</span><span>{option}</span>
-      {checked&&index===question.answer&&<CheckCircle2 size={16}/>}
+      <span>{String.fromCharCode(65+index)}.</span><span>{option}</span>{checked&&index===question.answer&&<CheckCircle2 size={16}/>}
      </label>)}
     </div>
-    {checked&&<div className="answer-explanation">
-     <b>{correct?'Correct':'Correct answer: '+String.fromCharCode(65+question.answer)}</b>
-     <p>{question.explanation}</p>
-     <small>Original Traecket GCSE-style practice · {question.marks} marks</small>
-    </div>}
+    {checked&&<div className="answer-explanation"><b>{correct?'Correct':'Correct answer: '+String.fromCharCode(65+question.answer)}</b><p>{question.explanation}</p><small>Original Traecket GCSE-style practice · {question.marks} marks</small></div>}
    </div>
    <div className="challenge-navigation">
     <button className="outline-button" disabled={activeIndex===0} onClick={()=>moveQuestion(activeIndex-1)}><ChevronLeft size={16}/> Previous</button>
     <span>{activeGroup.subject.name} · Question {activeIndex+1} of {activeQuestions.length}</span>
-    {activeIndex===activeQuestions.length-1
-     ?<button className="primary-button" disabled={checked||answered!==questions.length} onClick={save}>Check answers <CheckCircle2 size={16}/></button>
-     :<button className="primary-button" onClick={()=>moveQuestion(activeIndex+1)}>Next <ChevronRight size={16}/></button>}
+    {activeIndex===activeQuestions.length-1?<button className="primary-button" disabled={checked||answered!==questions.length} onClick={save}>Check answers <CheckCircle2 size={16}/></button>:<button className="primary-button" onClick={()=>moveQuestion(activeIndex+1)}>Next <ChevronRight size={16}/></button>}
    </div>
-  </>:<div className="empty-state challenge-empty">
-   <Target size={26}/>
-   <h3>{activeGroup?.subject.name??'No subject selected'}</h3>
-   <p>Questions for this subject are not in the bank yet. This subject will appear here once its verified question set is added.</p>
-  </div>}
+  </>:<div className="empty-state challenge-empty"><Target size={26}/><h3>{activeGroup?.subject.name??'No subject selected'}</h3><p>Questions for this subject are not in the bank yet. This subject will appear here once its question set is added.</p></div>}
 
   <div className="challenge-actions">
-   {!checked?<><span>{answered} of {questions.length} available questions answered</span><button className="primary-button" disabled={!questions.length||answered!==questions.length} onClick={save}>Check all answers & save score</button></>:<><span><CheckCircle2 size={16}/> Challenge completed</span><button className="outline-button" onClick={reset}><RotateCcw size={15}/> Try again</button></>}
+   {!checked?<><span>{answered} of {questions.length} available questions answered</span><button className="primary-button" disabled={!loaded||!questions.length||answered!==questions.length} onClick={save}>Check all answers & save score</button></>:<><span><CheckCircle2 size={16}/> Challenge completed and saved</span><button className="outline-button" onClick={reset}><RotateCcw size={15}/> Try again</button></>}
   </div>
  </section>;
 }
