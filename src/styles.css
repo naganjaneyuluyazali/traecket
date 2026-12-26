@@ -96,3 +96,20 @@ body{background:#f3f6f8}
 .whiteboard-text-entry div{display:flex;justify-content:flex-end;gap:6px;margin-top:5px}
 .whiteboard-text-entry button{border:1px solid #dce6e4;border-radius:5px;background:#f7faf9;padding:5px 8px;font-size:10px;color:#45615f}
 @media(max-width:700px){.whiteboard-page{padding:14px}.whiteboard-layout{grid-template-columns:1fr 112px;gap:8px}.whiteboard-tools{padding:7px}.whiteboard-tool{padding:8px 5px;gap:5px;font-size:10px}.whiteboard-canvas{min-height:400px;height:calc(100vh - 310px)}}
+
+/* Student workspace formula library */
+.formula-library-page{max-width:1120px;background:#fbfcfd;border:1px solid #e3e9eb;border-radius:14px;padding:26px;min-height:calc(100vh - 150px);box-shadow:0 3px 14px #233b4508}
+.formula-library-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.formula-library-heading h2{font:800 22px Manrope,sans-serif;margin:6px 0 4px;color:#243b43}
+.formula-library-heading p{font-size:12px;color:#7d889a;margin:0}
+.formula-library-count{font-size:10px;color:#357451;background:#edf6f1;padding:7px 10px;border-radius:20px;white-space:nowrap}
+.formula-subject-tabs{display:flex;gap:8px;margin:0 0 18px}
+.formula-subject-tabs button{padding:9px 18px;border:1px solid #dce5e8;border-radius:8px;background:#fff;color:#53676d;font-size:12px;font-weight:700}
+.formula-subject-tabs button.active,.formula-subject-tabs button:hover{border-color:#9abdb8;background:#eaf2f1;color:#23645e}
+.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.formula-card{padding:18px;background:#fff;border:1px solid #e3e9eb;border-radius:11px}
+.formula-card h3{font:700 13px Manrope,sans-serif;color:#30434c;margin:0 0 9px}
+.formula-expression{font-size:25px;font-weight:800;letter-spacing:.2px;color:#176b78;padding:8px 0 10px}
+.formula-card p{font-size:11px;line-height:1.55;color:#647780;margin:0}
+.formula-library-note{font-size:10px;color:#8b999c;margin:18px 0 0}
+@media(max-width:700px){.formula-library-page{padding:16px}.formula-grid{grid-template-columns:1fr}.formula-library-heading{flex-direction:column}.formula-expression{font-size:22px}}
