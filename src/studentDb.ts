@@ -50,7 +50,7 @@ export function createStudentDb(studentAuthUserId: string) {
     saveTopic: (topic: Topic) => mutate(current => ({ ...current, topics: [...current.topics.filter(item => item.id !== topic.id), topic] })),
     deleteSubject: (id: string) => mutate(current => ({ ...current, subjects: current.subjects.filter(item => item.id !== id), topics: current.topics.filter(item => item.subjectId !== id) })),
     deleteTopic: (id: string) => mutate(current => ({ ...current, topics: current.topics.filter(item => item.id !== id) })),
-    challengeAttempt: async (date: string) => (await load()).challengeAttempts.find(item => item.date === date),
+    challengeAttempt: async (date: string) => (await load()).challengeAttempts.find(item => item.date === date),\n    challengeAttempts: async () => (await load()).challengeAttempts,
     saveChallengeAttempt: (attempt: ChallengeAttempt) => mutate(current => ({ ...current, challengeAttempts: [...current.challengeAttempts.filter(item => item.date !== attempt.date), attempt] })),
     deleteChallengeAttempt: (date: string) => mutate(current => ({ ...current, challengeAttempts: current.challengeAttempts.filter(item => item.date !== date) })),
     seed: async () => {
