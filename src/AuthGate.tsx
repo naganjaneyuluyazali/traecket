@@ -15,20 +15,21 @@ export default function AuthGate(_props: Props) {
 
   useEffect(() => {
     if (!supabase) { setBusy(false); return; }
+    const client = supabase;
     let alive = true;
     const initialise = async () => {
-      const { data, error: sessionError } = await supabase.auth.getSession();
+      const { data, error: sessionError } = await client.auth.getSession();
       if (!alive) return;
       if (sessionError) setError(sessionError.message);
       if (data.session?.user.email) {
-        const { error: familyError } = await supabase.rpc('ensure_my_family');
+        const { error: familyError } = await client.rpc('ensure_my_family');
         if (familyError) setError(familyError.message);
         else setSessionEmail(data.session.user.email);
       }
       setBusy(false);
     };
     void initialise();
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       if (alive) setSessionEmail(session?.user.email ?? null);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
