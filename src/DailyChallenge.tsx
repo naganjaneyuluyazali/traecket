@@ -110,7 +110,7 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
 
   <div className="challenge-history">
    <div className="history-title"><History size={16}/><b>Challenge history</b><span>{history.length} saved {history.length===1?'day':'days'}</span></div>
-   {history.length?<div className="history-dates">{history.map(item=><button key={item.date} className={'history-date'+(item.date===date?' active':'')} onClick={()=>setDate(item.date)}><span>{new Date(item.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><b>{item.score}/{Math.max(item.answered,questions.length)}</b><small>{item.completed?'Completed':'In progress'}</small></button>)}</div>:<p className="history-empty">Your completed daily challenges will appear here, organised by date.</p>}
+   {history.length?<div className="history-dates">{history.map(item=><button key={item.date} className={'history-date'+(item.date===date?' active':'')} onClick={()=>setDate(item.date)}><span>{new Date(item.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><b>{item.score}/{item.answered}</b><small>{item.completed?'Completed':'In progress'}</small></button>)}</div>:<p className="history-empty">Your completed daily challenges will appear here, organised by date.</p>}
   </div>
 
   <div className="challenge-meta">
