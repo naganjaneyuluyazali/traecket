@@ -37,6 +37,7 @@ const banks:Record<string,Question[]>={
 {prompt:'Expand and simplify (x + 3)(x + 2).',options:['x² + 5x + 6','x² + 6x + 5','x² + x + 6','x² + 5'],answer:0,explanation:'Multiply out: x² + 2x + 3x + 6.'},
 {prompt:'Solve x² = 49.',options:['x = 7 only','x = −7 only','x = ±7','x = 24.5'],answer:2,explanation:'Both 7² and (−7)² equal 49.'},
 {prompt:'Make x the subject of y = 3x + 8.',options:['x = (y + 8)/3','x = (y − 8)/3','x = 3y − 8','x = y/3 + 8'],answer:1,explanation:'Subtract 8, then divide both sides by 3.'},
+{prompt:'Solve the simultaneous equations x + y = 9 and x − y = 3. Enter the value of x.',type:'number',answer:'6',explanation:'Adding the equations gives 2x = 12, so x = 6.'},
 {prompt:'Solve simultaneously: x + y = 9 and x − y = 3.',options:['x = 3, y = 6','x = 6, y = 3','x = 5, y = 4','x = 7, y = 2'],answer:1,explanation:'Adding the equations gives 2x = 12, so x = 6 and y = 3.'}
 ],
 'Graphs and coordinates':[
