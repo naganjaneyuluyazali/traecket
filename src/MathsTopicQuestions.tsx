@@ -92,12 +92,12 @@ const banks:Record<string,Question[]>={
 
 export default function MathsTopicQuestions({topic}:{topic:Topic}){
 const questions=banks[topic.title];
-const [answers,setAnswers]=useState<Record<number,number>>({});
+const [answers,setAnswers]=useState<Record<number,string|number>>({});
 const [checked,setChecked]=useState(false);
 const [activeIndex,setActiveIndex]=useState(0);
 if(!questions)return <div className="maths-practice-empty">Topic questions for this custom topic will be added soon.</div>;
 const question=questions[activeIndex];
-const isCorrect=(q:Question,value:string|number|undefined)=>q.type==='number'&&value!==undefined?Math.abs(Number(value)-Number(q.answer))<1e-9:q.type!=='number'&&value!==undefined?Number(value)===q.answer:false;
+const isCorrect=(q:Question,value:string|number|undefined)=>q.type==='number'&&value!==undefined?Math.abs(Number(value)-Number(q.answer))<1e-9:q.type!=='number'&&value!==undefined?Number(value)===Number(q.answer):false;
 const score=questions.reduce((sum,q,i)=>sum+(isCorrect(q,answers[i])?1:0),0);
 const answered=Object.keys(answers).filter(i=>String(answers[Number(i)]).trim()!=='').length;
 const chosen=answers[activeIndex];
