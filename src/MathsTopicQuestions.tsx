@@ -5,7 +5,7 @@ type Question={prompt:string;options:[string,string,string,string];answer:number
 const banks:Record<string,Question[]>={
 'Number: integers, fractions and decimals':[
 {prompt:'What is -7 + 12?',options:['-19','-5','5','19'],answer:2,explanation:'Starting at -7 and moving 12 places right gives 5.'},
-{prompt:'Write 0.375 as a fraction in its simplest form.',options:['3/8','3/5','375/100','5/8'],answer:0,explanation:'0.375 = 375/1000 = 3/8 after simplifying.'},
+{prompt:'Write 0.375 as a fraction in its simplest form.',options:['3/8','3/5','375/1000','5/8'],answer:0,explanation:'0.375 = 375/1000 = 3/8 after simplifying.'},
 {prompt:'Calculate 3/4 + 2/3.',options:['5/7','17/12','13/12','1/12'],answer:1,explanation:'Use denominator 12: 9/12 + 8/12 = 17/12.'},
 {prompt:'What is 15% of 240?',options:['24','30','36',' forty'],answer:2,explanation:'10% is 24 and 5% is 12, so 15% is 36.'},
 {prompt:'Evaluate 2.4 × 0.5.',options:['0.12','1.2','12','1.9'],answer:1,explanation:'Multiplying by 0.5 is the same as halving.'},
@@ -79,7 +79,7 @@ const banks:Record<string,Question[]>={
 {prompt:'Find the mean of 3, 5, 7 and 9.',options:['5','6','7','8'],answer:1,explanation:'The total is 24; divide by 4 to get 6.'},
 {prompt:'Find the median of 2, 8, 4, 10, 6.',options:['4','6','8','10'],answer:1,explanation:'In order: 2, 4, 6, 8, 10. The middle value is 6.'},
 {prompt:'Find the mode of 1, 2, 2, 3, 4, 2, 5.',options:['1','2','3','5'],answer:1,explanation:'2 occurs most often.'},
-{prompt:'Find the range of 12, 5, 19, 8 and 14.',options:['7','12','14','19'],answer:1,explanation:'Range = highest − lowest = 19 − 5 = 14.'},
+{prompt:'Find the range of 12, 5, 19, 8 and 14.',options:['7','12','14','19'],answer:2,explanation:'Range = highest − lowest = 19 − 5 = 14.'},
 {prompt:'Which average is usually most affected by an extreme outlier?',options:['Mean','Median','Mode','All equally'],answer:0,explanation:'The mean uses every value, so an extreme value can pull it up or down.'},
 {prompt:'A frequency table has values 1, 2, 3 with frequencies 2, 4, 4. How many data values are there?',options:['3','8','10','12'],answer:2,explanation:'Add the frequencies: 2 + 4 + 4 = 10.'},
 {prompt:'What does a positive correlation mean?',options:['As one variable increases, the other tends to increase','One variable causes the other','The variables are identical','There is no relationship'],answer:0,explanation:'Positive correlation describes variables tending to increase together; it does not prove causation.'},
