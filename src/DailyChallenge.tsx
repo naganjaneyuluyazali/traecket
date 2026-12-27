@@ -8,6 +8,17 @@ function todayKey(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
+function answerKey(question:{id:string;subjectId:string}){ return `${question.subjectId}::${question.id}`; }
+function restoreAnswers(saved:Record<string,number>,questions:{id:string;subjectId:string}[]){
+ const counts=questions.reduce<Record<string,number>>((all,q)=>({...all,[q.id]:(all[q.id]??0)+1}),{});
+ const restored:Record<string,number>={};
+ for(const question of questions){
+  const key=answerKey(question);
+  if(Object.prototype.hasOwnProperty.call(saved,key)) restored[key]=saved[key];
+  else if(counts[question.id]===1 && Object.prototype.hasOwnProperty.call(saved,question.id)) restored[key]=saved[question.id];
+ }
+ return restored;
+}
 function displayDate(value:string){
  return new Date(value+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 }
@@ -39,7 +50,7 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
   (async()=>{
    const [old]=await Promise.all([storage.challengeAttempt(date),refreshHistory()]);
    if(!live)return;
-   if(old){setAnswers(old.answers);setChecked(old.completed);setHasAttempt(true);}
+   if(old){setAnswers(restoreAnswers(old.answers,questions));setChecked(old.completed);setHasAttempt(true);}
    setLoaded(true);
   })().catch(error=>{console.error('Could not load challenge history',error);if(live)setLoaded(true);});
   return()=>{live=false;};
@@ -57,8 +68,8 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
  const activeQuestions=activeGroup?.questions??[];
  const activeIndex=subjectIndexes[activeGroup?.subject.id??'']??0;
  const question=activeQuestions[activeIndex];
- const score=questions.reduce((n,q)=>n+(answers[q.id]===q.answer?1:0),0);
- const answered=questions.filter(q=>answers[q.id]!==undefined).length;
+ const score=questions.reduce((n,q)=>n+(answers[answerKey(q)]===q.answer?1:0),0);
+ const answered=questions.filter(q=>answers[answerKey(q)]!==undefined).length;
  const totalMarks=questions.reduce((n,q)=>n+q.marks,0);
  const availableSubjects=questionsBySubject.filter(group=>group.questions.length>0).length;
  const isToday=date===today;
@@ -88,7 +99,8 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
   const next=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   if(next<=today)setDate(next);
  }
- const chosen=question?answers[question.id]:undefined;
+ const currentAnswerKey=question?answerKey(question):'';
+ const chosen=question?answers[currentAnswerKey]:undefined;
  const correct=question?chosen===question.answer:false;
 
  return <section className="daily-challenge">
@@ -140,7 +152,7 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
     <h3>{question.prompt}</h3>
     <div className="answer-options">
      {question.options.map((option,index)=><label key={index} className={'answer-option '+(checked&&index===question.answer?'is-correct':'')+(checked&&chosen===index&&!correct?' is-wrong':'')}>
-      <input type="radio" name={question.id} checked={chosen===index} disabled={checked} onChange={()=>setAnswers(current=>({...current,[question.id]:index}))}/>
+      <input type="radio" name={currentAnswerKey} checked={chosen===index} disabled={checked} onChange={()=>setAnswers(current=>({...current,[currentAnswerKey]:index}))}/>
       <span>{String.fromCharCode(65+index)}.</span><span>{option}</span>{checked&&index===question.answer&&<CheckCircle2 size={16}/>}
      </label>)}
     </div>
