@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react'; import {BookOpen,CheckCircle2,Download,FileUp,GraduationCap,LayoutDashboard,Layers,Plus,Search,Settings2,Target,Trash2,TrendingUp,X} from 'lucide-react'; import {db} from './db'; import DailyChallenge from './DailyChallenge'; import NotesWhiteboard from './NotesWhiteboard'; import FormulaLibrary from './FormulaLibrary'; import PastExamPapers from './PastExamPapers'; import RevisionCards from './RevisionCards'; import MathsTopicQuestions from './MathsTopicQuestions'; import {STATUS_LABELS} from './types'; import type {Backup,Subject,Topic,TopicStatus} from './types';
-const uid=()=>crypto.randomUUID(); const statuses:TopicStatus[]=['not-started','learning','revising','confident'];
+const uid=()=>crypto.randomUUID(); const statuses:TopicStatus[]=['learning','revising','confident'];
 
 function describeTopic(topic:Topic,subjectName:string){
 const descriptions:Record<string,string>={
