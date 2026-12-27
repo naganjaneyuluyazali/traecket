@@ -13,6 +13,7 @@ function displayDate(value:string){
 }
 
 export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[];storage?:typeof db}){
+ const challengeSubjects=useMemo(()=>subjects.filter(s=>['mathematics','english-language','english-literature','physics','biology','chemistry'].includes(s.id)),[subjects]);
  const today=todayKey();
  const [date,setDate]=useState(today);
  const questions=useMemo(()=>dailyQuestions(date,subjects),[date,subjects]);
@@ -45,13 +46,13 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
  },[date,storage]);
 
  useEffect(()=>{
-  if(subjects.length&&!subjects.some(s=>s.id===activeSubjectId))setActiveSubjectId(subjects[0].id);
- },[subjects,activeSubjectId]);
+  if(challengeSubjects.length&&!challengeSubjects.some(s=>s.id===activeSubjectId))setActiveSubjectId(challengeSubjects[0].id);
+ },[challengeSubjects,activeSubjectId]);
 
- const questionsBySubject=useMemo(()=>subjects.map(subject=>({
+ const questionsBySubject=useMemo(()=>challengeSubjects.map(subject=>({
   subject,
   questions:questions.filter(q=>q.subjectId===subject.id)
- })),[subjects,questions]);
+ })),[challengeSubjects,questions]);
  const activeGroup=questionsBySubject.find(group=>group.subject.id===activeSubjectId)??questionsBySubject[0];
  const activeQuestions=activeGroup?.questions??[];
  const activeIndex=subjectIndexes[activeGroup?.subject.id??'']??0;
@@ -116,7 +117,7 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
   <div className="challenge-meta">
    <span>{questions.length} questions available</span>
    <span>{totalMarks} marks available</span>
-   <span>{availableSubjects} of {subjects.length} subject banks ready</span>
+   <span>{availableSubjects} of {challengeSubjects.length} subject banks ready</span>
   </div>
 
   {checked&&<div className="challenge-result">
