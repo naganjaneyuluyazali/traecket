@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import type {Topic} from './types';
 
 type Question={prompt:string;options?:[string,string,string,string];answer:number|string;type?:'number';explanation:string};
@@ -92,9 +92,22 @@ const banks:Record<string,Question[]>={
 
 export default function MathsTopicQuestions({topic}:{topic:Topic}){
 const questions=banks[topic.title];
-const [answers,setAnswers]=useState<Record<number,string|number>>({});
-const [checked,setChecked]=useState(false);
-const [activeIndex,setActiveIndex]=useState(0);
+const storageKey='traecket-maths-topic-progress-'+topic.id;
+type SavedProgress={answers:Record<number,string|number>;checked:boolean;activeIndex:number};
+function loadProgress():SavedProgress{
+ try{
+  const saved=localStorage.getItem(storageKey);
+  if(saved){const parsed=JSON.parse(saved) as Partial<SavedProgress>;return {answers:parsed.answers??{},checked:parsed.checked??false,activeIndex:Math.max(0,Math.min(parsed.activeIndex??0,(questions?.length??1)-1))};}
+ }catch{/* Ignore unavailable or invalid browser storage. */}
+ return {answers:{},checked:false,activeIndex:0};
+}
+const [initialProgress]=useState(loadProgress);
+const [answers,setAnswers]=useState<Record<number,string|number>>(initialProgress.answers);
+const [checked,setChecked]=useState(initialProgress.checked);
+const [activeIndex,setActiveIndex]=useState(initialProgress.activeIndex);
+useEffect(()=>{
+ try{localStorage.setItem(storageKey,JSON.stringify({answers,checked,activeIndex} satisfies SavedProgress));}catch{/* Keep the current session usable if storage is unavailable. */}
+},[storageKey,answers,checked,activeIndex]);
 if(!questions)return <div className="maths-practice-empty">Topic questions for this custom topic will be added soon.</div>;
 const question=questions[activeIndex];
 const isCorrect=(q:Question,value:string|number|undefined)=>q.type==='number'&&value!==undefined?Math.abs(Number(value)-Number(q.answer))<1e-9:q.type!=='number'&&value!==undefined?Number(value)===Number(q.answer):false;
