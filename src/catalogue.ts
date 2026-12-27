@@ -20,4 +20,4 @@ physics:['Energy','Electricity','Particle model of matter','Atomic structure','F
 history:['Period study','Thematic study','Wider world depth study','British depth study'],
 geography:['Natural hazards','Living world','Physical landscapes','Urban issues and challenges','Changing economic world','Resource management','Fieldwork']
 };
-export const starterTopics:Topic[]=Object.entries(rows).flatMap(([subjectId,titles])=>titles.map((title,i)=>({id:subjectId+'-'+(i+1),subjectId,title,specificationRef:'',status:'not-started',notes:'',updatedAt:now,source:'starter'})));
+export const starterTopics:Topic[]=Object.entries(rows).flatMap(([subjectId,titles])=>titles.map((title,i)=>({id:subjectId+'-'+(i+1),subjectId,title,specificationRef:'',status:'learning',notes:'',updatedAt:now,source:'starter'})));
