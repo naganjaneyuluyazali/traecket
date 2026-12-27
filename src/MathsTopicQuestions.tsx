@@ -31,7 +31,7 @@ const banks:Record<string,Question[]>={
 {prompt:'Simplify 5x + 3x − 2.',options:['8x − 2','8x − 2x','6x','8x + 2'],answer:0,explanation:'Collect like terms: 5x + 3x = 8x.'},
 {prompt:'Expand 3(2x − 5).',options:['6x − 5','6x − 15','5x − 15','6x + 15'],answer:1,explanation:'Multiply each term inside the bracket by 3.'},
 {prompt:'Solve 4x + 7 = 23.',options:['x = 3','x = 4','x = 5','x = 6'],answer:1,explanation:'Subtract 7 to get 4x = 16, then divide by 4.'},
-{prompt:'Factorise 6x + 18.',options:['6(x + 3)','3(2x + 18)','6(x + 18)','2(3x + 9)'],answer:0,explanation:'The highest common factor is 6.'},
+{prompt:'Factorise 6x + 18.',options:['6(x + 3)','3(2x + 18)','6(x + 18)','2(3x + 8)'],answer:0,explanation:'The highest common factor is 6.'},
 {prompt:'Find the value of 2a² when a = 3.',options:['12','18','36','81'],answer:1,explanation:'2 × 3² = 2 × 9 = 18.'},
 {prompt:'Solve 3(x − 2) = 15.',options:['x = 3','x = 5','x = 7','x = 9'],answer:2,explanation:'Divide by 3: x − 2 = 5, so x = 7.'},
 {prompt:'Expand and simplify (x + 3)(x + 2).',options:['x² + 5x + 6','x² + 6x + 5','x² + x + 6','x² + 5'],answer:0,explanation:'Multiply out: x² + 2x + 3x + 6.'},
