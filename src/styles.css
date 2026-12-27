@@ -125,3 +125,25 @@ body{background:#f3f6f8}
 .past-papers-help{margin-top:18px;padding:13px 15px;background:#f1f6f5;border-radius:9px;color:#607479;font-size:11px;line-height:1.6}.past-papers-help b{color:#385b5a}
 .past-no-results{padding:20px;text-align:center;color:#87969b;font-size:12px}
 @media(max-width:700px){.past-papers-page{padding:16px}.past-board-grid{grid-template-columns:1fr}}
+
+
+/* GCSE revision flashcards */
+.revision-cards-page{max-width:1120px;min-height:calc(100vh - 150px);padding:26px;background:#fbfcfd;border:1px solid #e3e9eb;border-radius:14px;box-shadow:0 3px 14px #233b4508}
+.revision-cards-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.revision-cards-heading h2{font:800 22px Manrope,sans-serif;color:#243b43;margin:6px 0}
+.revision-cards-heading p{font-size:12px;line-height:1.6;color:#7d889a;margin:0;max-width:650px}
+.revision-card-count{font-size:10px;color:#357451;background:#edf6f1;padding:7px 10px;border-radius:20px;white-space:nowrap}
+.revision-subject-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.revision-subject-tabs button{padding:9px 13px;border:1px solid #dce5e8;border-radius:8px;background:#fff;color:#53676d;font-size:11px;font-weight:700}
+.revision-subject-tabs button.active,.revision-subject-tabs button:hover{border-color:#9abdb8;background:#eaf2f1;color:#23645e}
+.revision-card-stage{min-height:320px;display:grid;place-items:center;padding:8px 0}
+.revision-flashcard{width:min(100%,760px);min-height:270px;padding:30px;border:1px solid #dce7e6;border-radius:16px;background:linear-gradient(145deg,#fff,#f5faf9);box-shadow:0 12px 30px #183f4510;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.revision-flashcard:focus-visible{outline:3px solid #8bb5ae;outline-offset:3px}
+.revision-flashcard small{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#64817e}
+.revision-flashcard strong{font:700 22px/1.55 Manrope,sans-serif;color:#2d454b;max-width:620px;margin:22px 0}
+.revision-flashcard span{font-size:11px;color:#87979a}
+.revision-card-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.revision-card-controls>span{font-size:11px;color:#75858a;min-width:85px;text-align:center}
+.revision-card-tip{font-size:10px;text-align:center;color:#8b999c;margin:12px 0 0}
+.revision-empty{padding:35px;text-align:center;color:#87969b;background:#fff;border:1px dashed #dce5e8;border-radius:10px}
+@media(max-width:700px){.revision-cards-page{padding:16px}.revision-cards-heading{flex-direction:column}.revision-flashcard{min-height:250px;padding:22px}.revision-flashcard strong{font-size:18px}}
