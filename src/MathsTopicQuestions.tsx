@@ -7,7 +7,7 @@ const banks:Record<string,Question[]>={
 {prompt:'What is -7 + 12?',options:['-19','-5','5','19'],answer:2,explanation:'Starting at -7 and moving 12 places right gives 5.'},
 {prompt:'Write 0.375 as a fraction in its simplest form.',options:['3/8','3/5','375/1000','5/8'],answer:0,explanation:'0.375 = 375/1000 = 3/8 after simplifying.'},
 {prompt:'Calculate 3/4 + 2/3.',options:['5/7','17/12','13/12','1/12'],answer:1,explanation:'Use denominator 12: 9/12 + 8/12 = 17/12.'},
-{prompt:'What is 15% of 240?',options:['24','30','36',' forty'],answer:2,explanation:'10% is 24 and 5% is 12, so 15% is 36.'},
+{prompt:'What is 15% of 240?',options:['24','30','36','40'],answer:2,explanation:'10% is 24 and 5% is 12, so 15% is 36.'},
 {prompt:'Evaluate 2.4 × 0.5.',options:['0.12','1.2','12','1.9'],answer:1,explanation:'Multiplying by 0.5 is the same as halving.'},
 {prompt:'Which is the greatest number?',options:['-0.4','-1/2','-0.45','-0.6'],answer:0,explanation:'-0.4 is closest to zero, so it is greatest.'},
 {prompt:'Find the highest common factor of 24 and 36.',options:['6','8','12','18'],answer:2,explanation:'12 is the greatest number that divides both 24 and 36.'},
