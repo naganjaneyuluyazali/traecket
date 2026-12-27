@@ -93,7 +93,32 @@ export default function MathsTopicQuestions({topic}:{topic:Topic}){
 const questions=banks[topic.title];
 const [answers,setAnswers]=useState<Record<number,number>>({});
 const [checked,setChecked]=useState(false);
+const [activeIndex,setActiveIndex]=useState(0);
 if(!questions)return <div className="maths-practice-empty">Topic questions for this custom topic will be added soon.</div>;
+const question=questions[activeIndex];
 const score=questions.reduce((sum,q,i)=>sum+(answers[i]===q.answer?1:0),0);
-return <section className="maths-practice" aria-label="Maths topic practice"><div className="maths-practice-head"><div><span>GCSE MATHEMATICS</span><h2>Topic practice</h2><p>10 exam-style multiple-choice questions. Choose an answer for each, then check your work.</p></div><strong>{Object.keys(answers).length}/{questions.length} answered</strong></div><div className="maths-question-list">{questions.map((q,i)=><article className="maths-question" key={i}><div className="maths-question-title"><span>QUESTION {i+1}</span><b>{q.prompt}</b></div><div className="maths-options">{q.options.map((option,j)=><button type="button" key={j} className={'maths-option'+(answers[i]===j?' selected':'')+(checked&&j===q.answer?' correct':'')+(checked&&answers[i]===j&&j!==q.answer?' incorrect':'')} onClick={()=>{setAnswers(old=>({...old,[i]:j}));setChecked(false)}}><span>{String.fromCharCode(65+j)}</span>{option}</button>)}</div>{checked&&<p className="maths-explanation"><b>{answers[i]===q.answer?'Correct.':'Answer: '+String.fromCharCode(65+q.answer)+'.'}</b> {q.explanation}</p>}</article>)}</div><div className="maths-practice-footer"><button type="button" onClick={()=>setChecked(true)} disabled={Object.keys(answers).length!==questions.length}>Check answers</button><span>{checked?'Score: '+score+' / '+questions.length:'Answer all 10 questions to check your score.'}</span><button type="button" className="maths-reset" onClick={()=>{setAnswers({});setChecked(false)}}>Try again</button></div></section>;
+const answered=Object.keys(answers).length;
+const chosen=answers[activeIndex];
+const correct=chosen===question.answer;
+function reset(){setAnswers({});setChecked(false);setActiveIndex(0);}
+return <section className="maths-practice daily-challenge" aria-label="Maths topic practice">
+ <div className="challenge-head"><div><span className="eyebrow">GCSE MATHEMATICS · TOPIC PRACTICE</span><h2>{topic.title}</h2><p>Answer each question one at a time, just like the Daily Challenge.</p></div><div className="challenge-score"><b>{answered}/{questions.length}</b><small>answered</small></div></div>
+ {checked&&<div className="challenge-result"><b>Topic result: {score}/{questions.length} correct</b><p>{score===questions.length?'Excellent work — every answer is correct.':'Review the explanations, then try the topic again.'}</p></div>}
+ <div className="challenge-single-question">
+  <div className="question-top"><span>QUESTION {activeIndex+1} OF {questions.length}</span><span>{Math.round((activeIndex+1)/questions.length*100)}% complete</span></div>
+  <div className="question-progress"><i style={{width:((activeIndex+1)/questions.length*100)+'%'}}/></div>
+  <h3>{question.prompt}</h3>
+  <div className="answer-options">{question.options.map((option,index)=><label key={index} className={'answer-option '+(checked&&index===question.answer?'is-correct':'')+(checked&&chosen===index&&!correct?' is-wrong':'')}>
+   <input type="radio" name={'maths-topic-'+topic.id+'-'+activeIndex} checked={chosen===index} disabled={checked} onChange={()=>setAnswers(current=>({...current,[activeIndex]:index}))}/>
+   <span>{String.fromCharCode(65+index)}.</span><span>{option}</span>
+  </label>)}</div>
+  {checked&&<div className="answer-explanation"><b>{correct?'Correct':'Correct answer: '+String.fromCharCode(65+question.answer)}</b><p>{question.explanation}</p></div>}
+ </div>
+ <div className="challenge-navigation">
+  <button className="outline-button" disabled={activeIndex===0} onClick={()=>setActiveIndex(index=>index-1)}>‹ Previous</button>
+  <span>Question {activeIndex+1} of {questions.length}</span>
+  {activeIndex===questions.length-1?<button className="primary-button" disabled={checked||answered!==questions.length} onClick={()=>setChecked(true)}>Check answers</button>:<button className="primary-button" disabled={answers[activeIndex]===undefined} onClick={()=>setActiveIndex(index=>index+1)}>Next ›</button>}
+ </div>
+ <div className="challenge-actions"><span>{checked?'Score: '+score+' / '+questions.length:answered+' of '+questions.length+' answered'}</span>{checked&&<button className="outline-button" onClick={reset}>Try again</button>}</div>
+</section>;
 }
