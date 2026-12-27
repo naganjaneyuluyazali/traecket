@@ -147,3 +147,12 @@ body{background:#f3f6f8}
 .revision-card-tip{font-size:10px;text-align:center;color:#8b999c;margin:12px 0 0}
 .revision-empty{padding:35px;text-align:center;color:#87969b;background:#fff;border:1px dashed #dce5e8;border-radius:10px}
 @media(max-width:700px){.revision-cards-page{padding:16px}.revision-cards-heading{flex-direction:column}.revision-flashcard{min-height:250px;padding:22px}.revision-flashcard strong{font-size:18px}}
+
+
+/* Blank workspace opened from a topic in the Topics list */
+.topic-open{cursor:pointer;flex:1;min-width:0;border-radius:7px;padding:5px;margin:-5px}
+.topic-open:hover h3{color:#23645e}
+.topic-open:focus-visible{outline:2px solid #78aaa4;outline-offset:4px}
+.topic-workspace{max-width:1120px;min-height:calc(100vh - 150px);padding:0;background:#fbfcfd;border:1px solid #e3e9eb;border-radius:14px;box-shadow:0 3px 14px #233b4508}
+.topic-workspace-blank{min-height:calc(100vh - 152px);border-radius:14px;background:#fbfcfd}
+@media(max-width:700px){.topic-workspace{min-height:calc(100vh - 190px)}.topic-workspace-blank{min-height:calc(100vh - 192px)}}
