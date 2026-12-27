@@ -3,6 +3,7 @@ import type { User } from '@supabase/supabase-js';
 import App from './App';
 import { Settings } from 'lucide-react';
 import ParentDashboard from './ParentDashboard';
+import AdminDashboard from './AdminDashboard';
 import { createStudentDb } from './studentDb';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 
@@ -27,9 +28,14 @@ export default function AuthGate() {
       if (sessionError) setError(sessionError.message);
       const currentUser = data.session?.user ?? null;
       if (currentUser && currentUser.user_metadata?.account_type !== 'student') {
-        const { error: familyError } = await client.rpc('ensure_my_family');
-        if (familyError) setError(familyError.message);
-        else setUser(currentUser);
+        const { data: adminAccess, error: adminError } = await client.rpc('is_traecket_admin');
+        if (adminError) setError('Could not verify administrator access. Please apply the latest database migration.');
+        else if (adminAccess === true) setUser(currentUser);
+        else {
+          const { error: familyError } = await client.rpc('ensure_my_family');
+          if (familyError) setError(familyError.message);
+          else setUser(currentUser);
+        }
       } else {
         setUser(currentUser);
       }
@@ -66,9 +72,14 @@ export default function AuthGate() {
       if (authError) setError(authError.message);
       else if (!data.session || !data.user) setError('Email confirmation must be disabled in Supabase for this version.');
       else {
-        const { error: familyError } = await supabase.rpc('ensure_my_family');
-        if (familyError) setError(familyError.message);
-        else setUser(data.user);
+        const { data: adminAccess, error: adminError } = await supabase.rpc('is_traecket_admin');
+        if (adminError) setError('Could not verify administrator access. Please apply the latest database migration.');
+        else if (adminAccess === true) setUser(data.user);
+        else {
+          const { error: familyError } = await supabase.rpc('ensure_my_family');
+          if (familyError) setError(familyError.message);
+          else setUser(data.user);
+        }
       }
     } else {
       const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
@@ -77,9 +88,14 @@ export default function AuthGate() {
         await supabase.auth.signOut();
         setError('Please use the student sign-in option for child accounts.');
       } else if (data.user) {
-        const { error: familyError } = await supabase.rpc('ensure_my_family');
-        if (familyError) setError(familyError.message);
-        else setUser(data.user);
+        const { data: adminAccess, error: adminError } = await supabase.rpc('is_traecket_admin');
+        if (adminError) setError('Could not verify administrator access. Please apply the latest database migration.');
+        else if (adminAccess === true) setUser(data.user);
+        else {
+          const { error: familyError } = await supabase.rpc('ensure_my_family');
+          if (familyError) setError(familyError.message);
+          else setUser(data.user);
+        }
       }
     }
     setBusy(false);
@@ -96,6 +112,7 @@ export default function AuthGate() {
   if (busy && !user) return <main style={page}><section style={panel}>Loading your account…</section></main>;
   if (user) {
     if (user.user_metadata?.account_type === 'student') return <StudentPortal user={user} onSignOut={() => void signOut()} />;
+    if (user.email?.toLowerCase() === 'naganjaneyulu.yazali@gmail.com') return <AdminDashboard email={user.email} onSignOut={() => void signOut()} />;
     return <ParentDashboard email={user.email ?? ''} onSignOut={() => void signOut()} />;
   }
 
