@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
+import Category1QuestionBank from './Category1QuestionBank';
 
 type Student = {
   id: string;
@@ -95,6 +96,7 @@ export default function ParentDashboard({ email, onSignOut }: { email: string; o
       <div><div style={styles.kickerLight}>PARENT SPACE</div><h1>Parent Dashboard</h1><p>Manage your children’s learning accounts from one place.</p></div>
       <div style={styles.avatar}>家</div>
     </section>
+    <section style={{maxWidth:1100,margin:'0 auto 26px',background:'#fff',border:'1px solid #e2eaea',borderRadius:14,padding:'20px 22px'}}><h2 style={{margin:'0 0 8px',fontSize:18}}>Category 1 past-paper library</h2><p style={{margin:'0 0 14px',fontSize:13,color:'#6e8584'}}>Browse verified GCSE exam-paper references and official mark schemes.</p><Category1QuestionBank/></section>
     <section style={styles.sectionHead}>
       <div><h2>Your children</h2><p>You can add up to two child accounts.</p></div>
       <span style={styles.counter}>{students.length} / 2 accounts</span>
