@@ -38,7 +38,6 @@ using (
   or exists (
     select 1
     from public.families f
-    join public.students s on s.family_id = f.id
     where f.parent_auth_user_id = (select auth.uid())
   )
 );
