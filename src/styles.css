@@ -192,3 +192,36 @@ body{background:#f3f6f8}
 
 /* Typed numeric answers in GCSE maths topic practice */
 .maths-number-answer{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:12px 0}.maths-number-answer label{font-size:11px;font-weight:700;color:#52686d}.maths-number-answer input{width:min(100%,320px);padding:12px 13px;border:1px solid #cfdcdd;border-radius:8px;background:#fff;color:#30474d;font:600 14px 'DM Sans',sans-serif;outline:none}.maths-number-answer input:focus{border-color:#78aaa2;box-shadow:0 0 0 3px #78aaa21c}.maths-number-answer input:disabled{background:#f4f7f7}.maths-number-answer small{font-size:11px;font-weight:800;color:#28645b}
+
+
+/* Student UI typography: accessible, comfortable reading sizes */
+.student-portal{font-size:16px}
+.student-portal .student-header{font-size:16px}
+.student-portal .student-identity strong{font-size:16px}
+.student-portal .student-identity span{font-size:14px}
+.student-portal .settings-button,.student-portal .sign-out-button{font-size:14px}
+.student-portal .main{font-size:16px}
+.student-portal .main :where(p,li,label,input,select,textarea,button,small){font-size:max(14px,1em)}
+.student-portal .main :where(h1){font-size:28px;line-height:1.25}
+.student-portal .main :where(h2){font-size:22px;line-height:1.3}
+.student-portal .main :where(h3){font-size:18px;line-height:1.45}
+.student-portal .main :where(p,li){line-height:1.65}
+.student-portal .main .eyebrow,.student-portal .main .nav-label{font-size:12px}
+.student-portal .main .topic-main p,.student-portal .main .tip-panel p,.student-portal .main .muted{line-height:1.65}
+.student-portal .main .challenge-single-question h3{font-size:20px;line-height:1.55}
+.student-portal .main .answer-option{font-size:16px;padding:13px 14px;line-height:1.45}
+.student-portal .main .challenge-navigation>span{font-size:14px}
+.student-portal .main .challenge-meta span,.student-portal .main .question-meta{font-size:13px}
+.student-portal .main .topic-main h3{font-size:17px}
+.student-portal .main .maths-question-title>b,.student-portal .main .maths-option{font-size:15px}
+.student-portal .main .maths-explanation{font-size:14px;line-height:1.6}
+.student-portal .main input,.student-portal .main select,.student-portal .main textarea{font-size:16px}
+@media(max-width:700px){
+  .student-portal .student-header{padding:12px 14px;align-items:flex-start;flex-wrap:wrap}
+  .student-portal .student-actions{gap:9px;flex-wrap:wrap}
+  .student-portal .student-identity{justify-content:flex-start}
+  .student-portal .main{padding:18px 14px}
+  .student-portal .main .topic-card{padding:16px}
+  .student-portal .main .challenge-single-question{padding:18px}
+  .student-portal .main .challenge-single-question h3{font-size:19px}
+}
