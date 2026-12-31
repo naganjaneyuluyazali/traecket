@@ -1,4 +1,5 @@
-export type ChallengeQuestion = { id:string; subjectId:string; subjectName:string; examBoard:string; specification:string; topic:string; marks:number; difficulty:'Foundation'|'Higher'|'Mixed'; prompt:string; options:string[]; answer:number; explanation:string; source:'original-exam-style' };
+import {pastPaperInspiredQuestions} from './pastPaperInspired';
+export type ChallengeQuestion = { id:string; subjectId:string; subjectName:string; examBoard:string; specification:string; topic:string; marks:number; difficulty:'Foundation'|'Higher'|'Mixed'; prompt:string; options:string[]; answer:number; explanation:string; source:'original-exam-style'|'past-paper-inspired'; sourceType?:'past-paper-inspired'|'additional-practice'; sourceReference?:{board:string;qualification:string;specificationCode:string;examSeries:string;examYear:number;paperReference:string;questionReference:string;topic:string;skill:string;officialSourceUrl:string} };
 const q=(id:string,subjectId:string,subjectName:string,examBoard:string,specification:string,topic:string,marks:number,difficulty:ChallengeQuestion['difficulty'],prompt:string,options:string[],answer:number,explanation:string):ChallengeQuestion=>({id,subjectId,subjectName,examBoard,specification,topic,marks,difficulty,prompt,options,answer,explanation,source:'original-exam-style'});
 const originalQuestions:ChallengeQuestion[]=[
 q('m1','mathematics','Mathematics','Pearson Edexcel','1 Number','Fractions',2,'Higher','Work out ¾ + ⅖.',['5/9','1 3/20','5/20','1 1/10'],1,'Use a common denominator of 20: 15/20 + 8/20 = 23/20 = 1 3/20.'),
@@ -182,16 +183,23 @@ export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:stri
  return coreSubjectIds.flatMap(id=>{
   const subject=subjects.find(s=>s.id===id);
   if(!subject)return [];
-  const pool=questionBank.filter(question=>question.subjectId===id);
-  if(!pool.length)return [];
-  // Serve five questions per subject. Complete the entire pool before starting
-  // the next cycle; if the pool size is not divisible by five, only the final
-  // day in the cycle needs to reuse the first few questions to reach five.
-  const cycleLength=Math.ceil(pool.length/5);
-  const slot=((dayNumber%cycleLength)+cycleLength)%cycleLength;
-  const start=slot*5;
-  const selected=pool.slice(start,start+5);
-  if(selected.length<5) selected.push(...pool.slice(0,5-selected.length));
-  return selected.map(question=>({...question,examBoard:board(id,question.examBoard)}));
+  const inspired=pastPaperInspiredQuestions.filter(question=>question.subjectId===id);
+  const additional=questionBank.filter(question=>question.subjectId===id);
+  if(inspired.length<3||additional.length<2)return [];
+  // Every day has exactly three original questions shaped by a recorded
+  // Pearson paper reference, plus two additional questions from the existing
+  // Traecket bank. Existing question records and IDs are not modified.
+  const inspiredCycle=Math.ceil(inspired.length/3);
+  const inspiredSlot=((dayNumber%inspiredCycle)+inspiredCycle)%inspiredCycle;
+  const selectedInspired=inspired.slice(inspiredSlot*3,inspiredSlot*3+3);
+  const additionalCycle=Math.ceil(additional.length/2);
+  const additionalSlot=((dayNumber%additionalCycle)+additionalCycle)%additionalCycle;
+  const additionalStart=additionalSlot*2;
+  const selectedAdditional=additional.slice(additionalStart,additionalStart+2);
+  if(selectedAdditional.length<2)selectedAdditional.push(...additional.slice(0,2-selectedAdditional.length));
+  return [
+   ...selectedInspired.map(question=>({...question,examBoard:board(id,question.examBoard)})),
+   ...selectedAdditional.map(question=>({...question,examBoard:board(id,question.examBoard),sourceType:'additional-practice' as const}))
+  ];
  });
 }
