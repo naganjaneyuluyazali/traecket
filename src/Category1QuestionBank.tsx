@@ -41,12 +41,12 @@ export default function Category1QuestionBank() {
         return;
       }
       const { data, error: readError } = await supabase
-        .from('category1_question_sources')
+        .from('pastPaper_question_sources')
         .select('*')
         .order('exam_year', { ascending: false })
         .order('subject_name');
       if (!active) return;
-      if (readError) setError('The secure past-paper library is not available yet. Please ask an administrator to apply the Category 1 database migration.');
+      if (readError) setError('The secure past-paper library is not available yet. Please ask an administrator to apply the Past-paper database migration.');
       else setSources((data ?? []) as Source[]);
       setLoading(false);
     })();
@@ -61,14 +61,14 @@ export default function Category1QuestionBank() {
   ), [sources, subject, query]);
 
   return <section className="past-papers-page">
-    <div className="past-papers-intro"><span className="eyebrow">AUTHENTIC GCSE EXAM SOURCES</span><h2>Category 1 past-paper question bank</h2><p>Verified references to questions from previously published GCSE examination papers. Each entry records its exam board, specification, series, paper and question number, with links to the official paper and mark scheme.</p></div>
+    <div className="past-papers-intro"><span className="eyebrow">AUTHENTIC GCSE EXAM SOURCES</span><h2>Past-paper question sources</h2><p>Verified references to questions from previously published GCSE examination papers. Each entry records its exam board, specification, series, paper and question number, with links to the official paper and mark scheme.</p></div>
     <div className="past-papers-search"><Search size={16}/><input aria-label="Search past-paper sources" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search subject, topic, exam year or question…"/></div>
-    <label className="category1-filter">Subject <select value={subject} onChange={event => setSubject(event.target.value)}><option value="all">All subjects</option>{subjects.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
-    {loading ? <div className="past-no-results">Loading verified exam sources…</div> : error ? <div className="past-papers-help" role="alert">{error}</div> : filtered.length ? <div className="category1-list">{filtered.map(item => <article className="past-board-card" key={item.id}>
-      <div className="category1-meta">{item.exam_board} · {item.qualification} · {item.exam_year} {item.exam_series}</div>
+    <label className="pastPaper-filter">Subject <select value={subject} onChange={event => setSubject(event.target.value)}><option value="all">All subjects</option>{subjects.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
+    {loading ? <div className="past-no-results">Loading verified exam sources…</div> : error ? <div className="past-papers-help" role="alert">{error}</div> : filtered.length ? <div className="pastPaper-list">{filtered.map(item => <article className="past-board-card" key={item.id}>
+      <div className="pastPaper-meta">{item.exam_board} · {item.qualification} · {item.exam_year} {item.exam_series}</div>
       <h3>{item.subject_name}: {item.topic}</h3>
       <p><b>Specification:</b> {item.specification_code} · <b>Paper:</b> {item.paper_reference} · <b>Question:</b> {item.question_reference}{item.marks ? ` · ${item.marks} marks` : ''}{item.tier ? ` · ${item.tier}` : ''}</p>
-      <div className="category1-links"><a href={item.official_paper_url} target="_blank" rel="noreferrer">Official question paper <ExternalLink size={14}/></a>{item.official_mark_scheme_url && <a href={item.official_mark_scheme_url} target="_blank" rel="noreferrer">Mark scheme <ExternalLink size={14}/></a>}</div>
-    </article>)}</div> : <div className="past-no-results">{sources.length ? 'No matching past-paper sources. Try another search.' : 'The secure Category 1 library is ready, but no verified question references have been published yet. Existing Daily Challenge questions have not been changed.'}</div>}
+      <div className="pastPaper-links"><a href={item.official_paper_url} target="_blank" rel="noreferrer">Official question paper <ExternalLink size={14}/></a>{item.official_mark_scheme_url && <a href={item.official_mark_scheme_url} target="_blank" rel="noreferrer">Mark scheme <ExternalLink size={14}/></a>}</div>
+    </article>)}</div> : <div className="past-no-results">{sources.length ? 'No matching past-paper sources. Try another search.' : 'The secure past-paper source library is ready, but no verified question references have been published yet. Existing Daily Challenge questions have not been changed.'}</div>}
   </section>;
 }
