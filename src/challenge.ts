@@ -176,12 +176,22 @@ const coreSubjectIds=['mathematics','english-language','english-literature','phy
 export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:string}[]){
  const board=(id:string,fallback:string)=>subjects.find(s=>s.id===id)?.examBoard||fallback;
  const [year,month,day]=dateKey.split('-').map(Number);
- const dayNumber=Number.isFinite(year)&&Number.isFinite(month)&&Number.isFinite(day)?Math.floor(Date.UTC(year,month-1,day)/86400000):0;
+ const dayNumber=Number.isFinite(year)&&Number.isFinite(month)&&Number.isFinite(day)
+  ? Math.floor(Date.UTC(year,month-1,day)/86400000)
+  : 0;
  return coreSubjectIds.flatMap(id=>{
   const subject=subjects.find(s=>s.id===id);
   if(!subject)return [];
   const pool=questionBank.filter(question=>question.subjectId===id);
-  const slot=((dayNumber%7)+7)%7;
-  return pool.slice(slot*4,slot*4+4).map(question=>({...question,examBoard:board(id,question.examBoard)}));
+  if(!pool.length)return [];
+  // Serve five questions per subject. Complete the entire pool before starting
+  // the next cycle; if the pool size is not divisible by five, only the final
+  // day in the cycle needs to reuse the first few questions to reach five.
+  const cycleLength=Math.ceil(pool.length/5);
+  const slot=((dayNumber%cycleLength)+cycleLength)%cycleLength;
+  const start=slot*5;
+  const selected=pool.slice(start,start+5);
+  if(selected.length<5) selected.push(...pool.slice(0,5-selected.length));
+  return selected.map(question=>({...question,examBoard:board(id,question.examBoard)}));
  });
 }
