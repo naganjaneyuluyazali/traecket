@@ -150,13 +150,18 @@ export default function DailyChallenge({subjects,storage=db}:{subjects:Subject[]
     <div className="question-top"><span>QUESTION {activeIndex+1} OF {activeQuestions.length}</span><span>{question.marks} marks · {question.difficulty}</span></div>
     <div className="question-progress"><i style={{width:((activeIndex+1)/activeQuestions.length*100)+'%'}}/></div>
     <h3>{question.prompt}</h3>
+    <div className="question-source-label">
+     {question.sourceType==='past-paper-inspired'&&question.sourceReference?
+      <><b>Past-paper-inspired</b><span>Based on Pearson Edexcel {question.sourceReference.specificationCode} · {question.sourceReference.examSeries} {question.sourceReference.examYear} · {question.sourceReference.paperReference} · {question.sourceReference.questionReference}</span><a href={question.sourceReference.officialSourceUrl} target="_blank" rel="noreferrer">View source reference</a></>:
+      <><b>Additional practice</b><span>Original Traecket practice question</span></>}
+    </div>
     <div className="answer-options">
      {question.options.map((option,index)=><label key={index} className={'answer-option '+(checked&&index===question.answer?'is-correct':'')+(checked&&chosen===index&&!correct?' is-wrong':'')}>
       <input type="radio" name={currentAnswerKey} checked={chosen===index} disabled={checked} onChange={()=>setAnswers(current=>({...current,[currentAnswerKey]:index}))}/>
       <span>{String.fromCharCode(65+index)}.</span><span>{option}</span>{checked&&index===question.answer&&<CheckCircle2 size={16}/>}
      </label>)}
     </div>
-    {checked&&<div className="answer-explanation"><b>{correct?'Correct':'Correct answer: '+String.fromCharCode(65+question.answer)}</b><p>{question.explanation}</p><small>Original Traecket GCSE-style practice · {question.marks} marks</small></div>}
+    {checked&&<div className="answer-explanation"><b>{correct?'Correct':'Correct answer: '+String.fromCharCode(65+question.answer)}</b><p>{question.explanation}</p><small>{question.sourceType==='past-paper-inspired'?'Original question inspired by a Pearson Edexcel paper format':'Additional original Traecket practice'} · {question.marks} marks</small></div>}
    </div>
    <div className="challenge-navigation">
     <button className="outline-button" disabled={activeIndex===0} onClick={()=>moveQuestion(activeIndex-1)}><ChevronLeft size={16}/> Previous</button>
