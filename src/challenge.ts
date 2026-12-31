@@ -180,6 +180,15 @@ export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:stri
  const dayNumber=Number.isFinite(year)&&Number.isFinite(month)&&Number.isFinite(day)
   ? Math.floor(Date.UTC(year,month-1,day)/86400000)
   : 0;
+ // Keep every pre-2027 challenge exactly on the original selector so saved
+ // daily history and answer keys from earlier dates remain intact.
+ if(dateKey<'2027-01-01')return coreSubjectIds.flatMap(id=>{
+  const subject=subjects.find(s=>s.id===id);if(!subject)return [];
+  const pool=questionBank.filter(question=>question.subjectId===id);if(!pool.length)return [];
+  const cycleLength=Math.ceil(pool.length/5);const slot=((dayNumber%cycleLength)+cycleLength)%cycleLength;
+  const selected=pool.slice(slot*5,slot*5+5);if(selected.length<5)selected.push(...pool.slice(0,5-selected.length));
+  return selected.map(question=>({...question,examBoard:board(id,question.examBoard)}));
+ });
  return coreSubjectIds.flatMap(id=>{
   const subject=subjects.find(s=>s.id===id);
   if(!subject)return [];
