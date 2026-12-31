@@ -50,8 +50,8 @@ const practice=(id:string,subjectId:string,subjectName:string,specification:stri
  id,subjectId,subjectName,examBoard:'Pearson Edexcel',specification,topic,marks:2,difficulty:'Mixed',prompt,options,answer,explanation,source:'original-exam-style',sourceType:'additional-practice'
 });
 export const additionalPracticeQuestions:ChallengeQuestion[]=[
- practice('ap-m-001','mathematics','Mathematics','1MA1','Linear sequences','A sequence has nth term 7n − 2. What is its 6th term?',['35','38','40','42'],1,'Substitute n = 6: 7 × 6 − 2 = 40.'),
- practice('ap-m-002','mathematics','Mathematics','1MA1','Simultaneous equations','Solve x + y = 11 and x − y = 3. What is y?',['3','4','5','7'],2,'Subtract the second equation from the first: 2y = 8, so y = 4.'),
+ practice('ap-m-001','mathematics','Mathematics','1MA1','Linear sequences','A sequence has nth term 7n − 2. What is its 6th term?',['35','38','40','42'],2,'Substitute n = 6: 7 × 6 − 2 = 40.'),
+ practice('ap-m-002','mathematics','Mathematics','1MA1','Simultaneous equations','Solve x + y = 11 and x − y = 3. What is y?',['3','4','5','7'],1,'Subtract the second equation from the first: 2y = 8, so y = 4.'),
  practice('ap-b-001','biology','Biology','1BI0','Homeostasis','Which hormone lowers blood glucose concentration?',['Glucagon','Insulin','Adrenaline','Thyroxine'],1,'Insulin causes cells to take up glucose and promotes conversion of glucose to glycogen.'),
  practice('ap-b-002','biology','Biology','1BI0','Osmosis','A potato cylinder loses mass in a concentrated salt solution. What explains this?',['Water entered the cells by osmosis','Water left the cells by osmosis','Salt was converted into starch','The potato carried out photosynthesis'],1,'The solution has a lower water potential, so water leaves the potato cells by osmosis.'),
  practice('ap-c-001','chemistry','Chemistry','1CH0','Neutralisation','Which equation represents the neutralisation of nitric acid by potassium hydroxide?',['HNO₃ + KOH → KNO₃ + H₂O','HNO₃ + KOH → K₂O + NH₃','HNO₃ + KOH → KCl + H₂','HNO₃ + KOH → KNO₂ + O₂'],0,'An acid reacts with an alkali to form a salt and water. Nitric acid forms nitrate salts.'),
