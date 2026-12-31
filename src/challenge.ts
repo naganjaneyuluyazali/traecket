@@ -1,4 +1,4 @@
-import {pastPaperInspiredQuestions} from './pastPaperInspired';
+import {pastPaperInspiredQuestions,additionalPracticeQuestions} from './pastPaperInspired';
 export type ChallengeQuestion = { id:string; subjectId:string; subjectName:string; examBoard:string; specification:string; topic:string; marks:number; difficulty:'Foundation'|'Higher'|'Mixed'; prompt:string; options:string[]; answer:number; explanation:string; source:'original-exam-style'|'past-paper-inspired'; sourceType?:'past-paper-inspired'|'additional-practice'; sourceReference?:{board:string;qualification:string;specificationCode:string;examSeries:string;examYear:number;paperReference:string;questionReference:string;topic:string;skill:string;officialSourceUrl:string} };
 const q=(id:string,subjectId:string,subjectName:string,examBoard:string,specification:string,topic:string,marks:number,difficulty:ChallengeQuestion['difficulty'],prompt:string,options:string[],answer:number,explanation:string):ChallengeQuestion=>({id,subjectId,subjectName,examBoard,specification,topic,marks,difficulty,prompt,options,answer,explanation,source:'original-exam-style'});
 const originalQuestions:ChallengeQuestion[]=[
@@ -193,7 +193,7 @@ export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:stri
   const subject=subjects.find(s=>s.id===id);
   if(!subject)return [];
   const inspired=pastPaperInspiredQuestions.filter(question=>question.subjectId===id);
-  const additional=questionBank.filter(question=>question.subjectId===id);
+  const additional=[...additionalPracticeQuestions.filter(question=>question.subjectId===id),...questionBank.filter(question=>question.subjectId===id)];
   if(inspired.length<3||additional.length<2)return [];
   // Every day has exactly three original questions shaped by a recorded
   // Pearson paper reference, plus two additional questions from the existing
