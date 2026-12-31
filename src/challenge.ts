@@ -207,7 +207,7 @@ export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:stri
   const selectedAdditional=additional.slice(additionalStart,additionalStart+2);
   if(selectedAdditional.length<2)selectedAdditional.push(...additional.slice(0,2-selectedAdditional.length));
   return [
-   ...selectedInspired.map(question=>({...question,examBoard:board(id,question.examBoard)})),
+   ...selectedInspired,
    ...selectedAdditional.map(question=>({...question,examBoard:board(id,question.examBoard),sourceType:'additional-practice' as const}))
   ];
  });
