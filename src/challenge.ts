@@ -189,6 +189,7 @@ export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:stri
   const selected=pool.slice(slot*5,slot*5+5);if(selected.length<5)selected.push(...pool.slice(0,5-selected.length));
   return selected.map(question=>({...question,examBoard:board(id,question.examBoard)}));
  });
+ const rotationDay=Math.max(0,Math.floor((Date.UTC(year,month-1,day)-Date.UTC(2027,0,1))/86400000));
  return coreSubjectIds.flatMap(id=>{
   const subject=subjects.find(s=>s.id===id);
   if(!subject)return [];
@@ -199,10 +200,10 @@ export function dailyQuestions(dateKey:string,subjects:{id:string;examBoard:stri
   // Pearson paper reference, plus two additional questions from the existing
   // Traecket bank. Existing question records and IDs are not modified.
   const inspiredCycle=Math.ceil(inspired.length/3);
-  const inspiredSlot=((dayNumber%inspiredCycle)+inspiredCycle)%inspiredCycle;
+  const inspiredSlot=((rotationDay%inspiredCycle)+inspiredCycle)%inspiredCycle;
   const selectedInspired=inspired.slice(inspiredSlot*3,inspiredSlot*3+3);
   const additionalCycle=Math.ceil(additional.length/2);
-  const additionalSlot=((dayNumber%additionalCycle)+additionalCycle)%additionalCycle;
+  const additionalSlot=((rotationDay%additionalCycle)+additionalCycle)%additionalCycle;
   const additionalStart=additionalSlot*2;
   const selectedAdditional=additional.slice(additionalStart,additionalStart+2);
   if(selectedAdditional.length<2)selectedAdditional.push(...additional.slice(0,2-selectedAdditional.length));
