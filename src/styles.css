@@ -225,3 +225,9 @@ body{background:#f3f6f8}
   .student-portal .main .challenge-single-question{padding:18px}
   .student-portal .main .challenge-single-question h3{font-size:19px}
 }
+
+
+/* Daily challenge provenance */
+.question-source-label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;padding:9px 11px;border:1px solid #e2eaea;border-radius:8px;background:#f7faf9;color:#647579;font-size:11px;line-height:1.5}
+.question-source-label b{color:#23645e;font-size:11px}
+.question-source-label a{color:#23645e;font-weight:700;text-decoration:underline}
